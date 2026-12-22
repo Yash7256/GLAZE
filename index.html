@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,10 +36,24 @@ header {
   letter-spacing: 6px;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
 .status {
   color: #88877e;
   font: 9px 'DM Mono', monospace;
   letter-spacing: 2px;
+}
+
+.frame-counter {
+  color: #3a3a35;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 2px;
+  min-width: 72px;
+  text-align: right;
 }
 
 main {
@@ -78,13 +91,26 @@ h1 span { color: #77776f; }
   letter-spacing: 1px;
 }
 
+.controls-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .mode-switch {
   display: flex;
   gap: 8px;
-  margin-bottom: 15px;
 }
 
-.mode {
+.dot-switch {
+  display: flex;
+  gap: 8px;
+}
+
+.mode, .dot-btn {
   min-width: 110px;
   padding: 12px 20px;
   border: 1px solid #30302c;
@@ -96,7 +122,12 @@ h1 span { color: #77776f; }
   transition: .2s;
 }
 
-.mode.active {
+.dot-btn {
+  min-width: 70px;
+  padding: 12px 14px;
+}
+
+.mode.active, .dot-btn.active {
   background: #e9e7df;
   border-color: #e9e7df;
   color: #080808;
@@ -112,17 +143,49 @@ h1 span { color: #77776f; }
   transition: aspect-ratio .25s;
 }
 
+/* Grain overlay */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+  animation: grainShift 0.08s steps(1) infinite;
+}
+
+@keyframes grainShift {
+  0%   { background-position: 0 0; }
+  25%  { background-position: -40px 20px; }
+  50%  { background-position: 20px -30px; }
+  75%  { background-position: -20px -10px; }
+  100% { background-position: 10px 40px; }
+}
+
 canvas {
   width: 100%;
   height: 100%;
   display: block;
 }
 
+/* Scanline overlay canvas */
+#scanOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
 .stage-info {
   position: absolute;
   top: 17px;
   left: 19px;
-  z-index: 2;
+  z-index: 5;
   font: 9px 'DM Mono', monospace;
   letter-spacing: 2px;
   color: #85847c;
@@ -133,10 +196,21 @@ canvas {
   position: absolute;
   bottom: 17px;
   right: 19px;
-  z-index: 2;
+  z-index: 5;
   font: 9px 'DM Mono', monospace;
   color: #77776f;
   pointer-events: none;
+}
+
+/* Blink flash overlay */
+#blinkFlash {
+  position: absolute;
+  inset: 0;
+  background: #e9e7df;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.04s;
 }
 
 .placeholder {
@@ -149,6 +223,7 @@ canvas {
   text-align: center;
   pointer-events: none;
   transition: opacity .4s;
+  z-index: 2;
 }
 
 .placeholder.hide { opacity: 0; }
@@ -227,10 +302,8 @@ video { display: none; }
 @media(max-width:650px) {
   main { padding: 28px 0; }
   .heading { display: block; }
-  .description {
-    text-align: left;
-    margin-top: 15px;
-  }
+  .description { text-align: left; margin-top: 15px; }
+  .controls-row { flex-direction: column; align-items: flex-start; }
   .mode { flex: 1; }
   .actions { gap: 8px; }
   .action {
@@ -247,7 +320,10 @@ video { display: none; }
 
 <header>
   <div class="logo">GAZE.</div>
-  <div class="status" id="status">INITIALIZING</div>
+  <div class="header-right">
+    <div class="frame-counter" id="frameCounter">F / 000000</div>
+    <div class="status" id="status">INITIALIZING</div>
+  </div>
 </header>
 
 <main>
@@ -257,33 +333,36 @@ video { display: none; }
       <div class="eyebrow">AN INTERACTIVE VISUAL EXPERIMENT / 001</div>
       <h1>The art of <span>being seen.</span></h1>
     </div>
-
     <div class="description">
       NO FACE. NO IDENTITY.<br>
       JUST A MOMENT, PRESERVED IN PIXELS.
     </div>
   </section>
 
-  <!-- MODE SELECTION -->
+  <div class="controls-row">
 
-  <div class="mode-switch">
-    <button class="mode active" id="eyeMode">01 / EYE</button>
-    <button class="mode" id="fullMode">02 / FULL</button>
+    <div class="mode-switch">
+      <button class="mode active" id="eyeMode">01 / EYE</button>
+      <button class="mode" id="irisMode">02 / IRIS</button>
+      <button class="mode" id="fullMode">03 / FULL</button>
+    </div>
+
+    <div class="dot-switch">
+      <button class="dot-btn active" id="dotSquare" title="Square dots">▪</button>
+      <button class="dot-btn" id="dotCircle" title="Round dots">●</button>
+      <button class="dot-btn" id="dotCross" title="Cross marks">✕</button>
+    </div>
+
   </div>
-
-  <!-- ARTWORK -->
 
   <section class="stage" id="stage">
 
     <canvas id="art" width="1500" height="600"></canvas>
+    <canvas id="scanOverlay"></canvas>
+    <div id="blinkFlash"></div>
 
-    <div class="stage-info" id="stageInfo">
-      LIVE FEED / EYE STUDY
-    </div>
-
-    <div class="stage-bottom" id="stageBottom">
-      WAITING FOR SUBJECT
-    </div>
+    <div class="stage-info" id="stageInfo">LIVE FEED / EYE STUDY</div>
+    <div class="stage-bottom" id="stageBottom">WAITING FOR SUBJECT</div>
 
     <div class="placeholder" id="placeholder">
       <div class="symbol">◉</div>
@@ -296,16 +375,9 @@ video { display: none; }
 
   </section>
 
-  <!-- ONLY TWO ACTIONS -->
-
   <div class="actions">
-    <button class="action primary" id="capture" disabled>
-      CAPTURE
-    </button>
-
-    <button class="action" id="export" disabled>
-      EXPORT ↓
-    </button>
+    <button class="action primary" id="capture" disabled>CAPTURE</button>
+    <button class="action" id="export" disabled>EXPORT ↓</button>
   </div>
 
   <div class="privacy">
@@ -335,13 +407,12 @@ import {
 
 const $ = id => document.getElementById(id);
 
-const video = $("camera");
-const canvas = $("art");
-const ctx = canvas.getContext("2d", {
-  alpha: false
-});
-
-const stage = $("stage");
+const video      = $("camera");
+const canvas     = $("art");
+const ctx        = canvas.getContext("2d", { alpha: false });
+const scanCanvas = $("scanOverlay");
+const scanCtx    = scanCanvas.getContext("2d");
+const stage      = $("stage");
 
 const W = 1500;
 
@@ -349,115 +420,100 @@ const W = 1500;
 // STATE
 // ------------------------------------------------
 
-let stream = null;
-let detector = null;
-
-let running = false;
-let captured = false;
-let mode = "eye";
-
-let animation = null;
+let stream      = null;
+let detector    = null;
+let running     = false;
+let captured    = false;
+let mode        = "eye";   // "eye" | "iris" | "full"
+let dotStyle    = "square"; // "square" | "circle" | "cross"
+let animation   = null;
 let lastDetection = 0;
-
-let landmarks = null;
+let landmarks   = null;
 let currentCrop = null;
 let missingFrames = 0;
+let frameCount  = 0;
 
-const DOT_GAP = 6;
-const MAX_DOT = 2.35;
+// Blink state
+let earHistory  = [];
+const EAR_BLINK_THRESHOLD = 0.20;
+let blinkCooldown = 0;
+
+// Scanline animation state
+let scanning       = false;
+let scanY          = 0;
+let scanStartTime  = 0;
+const SCAN_DURATION = 700; // ms
+
+// ------------------------------------------------
+// FRAME COUNTER
+// ------------------------------------------------
+
+function tickFrame() {
+  if (!running || captured) return;
+  frameCount++;
+  $("frameCounter").textContent =
+    "F / " + String(frameCount).padStart(6, "0");
+}
 
 // ------------------------------------------------
 // CAMERA INITIALIZATION
 // ------------------------------------------------
 
 async function startCamera() {
-
   try {
-
     $("status").textContent = "REQUESTING CAMERA";
 
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
-      video: {
-        facingMode: "user",
-        width: { ideal: 1920 },
-        height: { ideal: 1080 }
-      }
+      video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } }
     });
 
     video.srcObject = stream;
 
-    // Wait for video metadata so dimensions are known before sizing canvas
-    await new Promise(resolve => {
-      video.onloadedmetadata = resolve;
-    });
-
+    await new Promise(resolve => { video.onloadedmetadata = resolve; });
     await video.play();
 
     running = true;
-
     $("capture").disabled = false;
-
-    // Now dimensions are available
     setCanvasMode();
-
     $("status").textContent = "CAMERA ACTIVE";
-
     hidePlaceholder();
-
     renderLoop();
 
   } catch (error) {
-
     console.error(error);
-
     $("status").textContent = "CAMERA UNAVAILABLE";
-
     showPlaceholder(
       "CAMERA ACCESS REQUIRED",
       "Allow camera permission to begin.<br>Use HTTPS or localhost."
     );
-
   }
 }
 
 // ------------------------------------------------
-// LOAD EYE DETECTOR ONLY WHEN NEEDED
+// LOAD DETECTOR
 // ------------------------------------------------
 
 async function loadDetector() {
-
   if (detector) return true;
-
   $("status").textContent = "LOADING EYE TRACKER";
-
   try {
-
     const vision = await FilesetResolver.forVisionTasks(
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
     );
-
-    detector = await FaceLandmarker.createFromOptions(
-      vision,
-      {
-        baseOptions: {
-          modelAssetPath:
-            "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
-          delegate: "CPU"
-        },
-        runningMode: "VIDEO",
-        numFaces: 1
-      }
-    );
-
+    detector = await FaceLandmarker.createFromOptions(vision, {
+      baseOptions: {
+        modelAssetPath:
+          "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        delegate: "CPU"
+      },
+      runningMode: "VIDEO",
+      numFaces: 1
+    });
     return true;
-
   } catch (error) {
-
     console.error("Eye tracker:", error);
-
     $("status").textContent = "TRACKER UNAVAILABLE";
-
     return false;
   }
 }
@@ -467,78 +523,72 @@ async function loadDetector() {
 // ------------------------------------------------
 
 function setCanvasMode() {
-
   if (!video.videoWidth) return;
 
   if (mode === "eye") {
-
-    canvas.width = W;
+    canvas.width  = W;
     canvas.height = 600;
-
     stage.style.aspectRatio = "2.5 / 1";
-
     $("stageInfo").textContent = "LIVE FEED / EYE STUDY";
-
+  } else if (mode === "iris") {
+    canvas.width  = W;
+    canvas.height = W; // square — iris is a perfect square crop
+    stage.style.aspectRatio = "1 / 1";
+    $("stageInfo").textContent = "LIVE FEED / IRIS STUDY";
   } else {
-
-    // Preserve the entire camera frame without cropping.
     const aspect = video.videoWidth / video.videoHeight;
-
-    canvas.width = W;
+    canvas.width  = W;
     canvas.height = Math.round(W / aspect);
-
     stage.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
-
     $("stageInfo").textContent = "LIVE FEED / FULL FRAME";
-
   }
+
+  scanCanvas.width  = canvas.width;
+  scanCanvas.height = canvas.height;
 }
 
 // ------------------------------------------------
-// EYE CROP
+// EYE CROP (wide — both eyes + brows)
 // ------------------------------------------------
 
 function getEyeCrop(face) {
-
-  // Outer and inner corners of both eyes.
-  const leftOuter = face[33];
+  const leftOuter  = face[33];
   const rightOuter = face[263];
-
-  const leftInner = face[133];
+  const leftInner  = face[133];
   const rightInner = face[362];
 
-  const eyeCenterX =
-    (leftOuter.x + rightOuter.x) / 2 *
-    video.videoWidth;
+  const cx = (leftOuter.x + rightOuter.x) / 2 * video.videoWidth;
+  const cy = (leftOuter.y + rightOuter.y + leftInner.y + rightInner.y) / 4 * video.videoHeight;
+  const eyeDist = Math.abs(rightOuter.x - leftOuter.x) * video.videoWidth;
 
-  const eyeCenterY =
-    (
-      leftOuter.y +
-      rightOuter.y +
-      leftInner.y +
-      rightInner.y
-    ) / 4 * video.videoHeight;
-
-  const eyeDistance =
-    Math.abs(rightOuter.x - leftOuter.x) *
-    video.videoWidth;
-
-  // Wider framing to preserve eyebrows and eye details.
-  const width = eyeDistance * 1.9;
+  const width  = eyeDist * 1.9;
   const height = width / (canvas.width / canvas.height);
 
-  let x = eyeCenterX - width / 2;
-  let y = eyeCenterY - height * 0.52;
-
-  x = Math.max(0, Math.min(
-    video.videoWidth - width, x
-  ));
-
-  y = Math.max(0, Math.min(
-    video.videoHeight - height, y
-  ));
+  let x = Math.max(0, Math.min(video.videoWidth  - width,  cx - width / 2));
+  let y = Math.max(0, Math.min(video.videoHeight - height, cy - height * 0.52));
 
   return { x, y, width, height };
+}
+
+// ------------------------------------------------
+// IRIS CROP (single dominant eye, square, tight)
+// ------------------------------------------------
+
+function getIrisCrop(face) {
+  // Use the right eye (from camera = face's left) as it tends to be more centred
+  const rOuter = face[33];
+  const rInner = face[133];
+
+  const cx = (rOuter.x + rInner.x) / 2 * video.videoWidth;
+  const cy = (rOuter.y + rInner.y) / 2 * video.videoHeight;
+
+  const eyeWidth = Math.abs(rInner.x - rOuter.x) * video.videoWidth;
+  const size     = eyeWidth * 2.4; // tight square around the eye
+
+  let x = Math.max(0, Math.min(video.videoWidth  - size, cx - size / 2));
+  let y = Math.max(0, Math.min(video.videoHeight - size, cy - size / 2));
+
+  return { x, y, width: size, height: size };
 }
 
 // ------------------------------------------------
@@ -546,88 +596,140 @@ function getEyeCrop(face) {
 // ------------------------------------------------
 
 function smoothCrop(target) {
-
   if (!currentCrop) {
     currentCrop = { ...target };
     return currentCrop;
   }
+  const s = 0.20;
+  for (const k of ["x", "y", "width", "height"]) {
+    currentCrop[k] += (target[k] - currentCrop[k]) * s;
+  }
+  return currentCrop;
+}
 
-  const smoothing = 0.20;
+// ------------------------------------------------
+// BLINK DETECTION  (Eye Aspect Ratio)
+// ------------------------------------------------
 
-  for (const key of ["x", "y", "width", "height"]) {
+function computeEAR(face) {
+  // Vertical distances for one eye (right eye landmarks)
+  const p1 = face[159], p5 = face[145]; // upper / lower lid
+  const p2 = face[158], p6 = face[153];
+  const p3 = face[157], p7 = face[144]; // less used
+  const p0 = face[33],  p4 = face[133]; // horizontal corners
 
-    currentCrop[key] +=
-      (target[key] - currentCrop[key]) * smoothing;
+  const vert1 = Math.hypot(p1.x - p5.x, p1.y - p5.y);
+  const vert2 = Math.hypot(p2.x - p6.x, p2.y - p6.y);
+  const horiz = Math.hypot(p0.x - p4.x, p0.y - p4.y);
 
+  return (vert1 + vert2) / (2.0 * horiz + 1e-6);
+}
+
+function checkBlink(face) {
+  if (blinkCooldown > 0) { blinkCooldown--; return; }
+
+  const ear = computeEAR(face);
+  earHistory.push(ear);
+  if (earHistory.length > 6) earHistory.shift();
+
+  const avg = earHistory.reduce((a, b) => a + b, 0) / earHistory.length;
+
+  if (avg < EAR_BLINK_THRESHOLD && earHistory.length >= 3) {
+    triggerBlink();
+    blinkCooldown = 20; // ~0.4s at 15fps detection
+  }
+}
+
+function triggerBlink() {
+  $("status").textContent = "BLINK DETECTED";
+  const flash = $("blinkFlash");
+  flash.style.opacity = "0.18";
+  setTimeout(() => { flash.style.opacity = "0"; }, 80);
+  setTimeout(() => {
+    if (!captured) $("status").textContent = "EYES TRACKED";
+  }, 600);
+}
+
+// ------------------------------------------------
+// SCANLINE ANIMATION (fires on capture)
+// ------------------------------------------------
+
+function startScanline(onComplete) {
+  scanning = true;
+  scanY = 0;
+  scanStartTime = performance.now();
+
+  function animateScan(now) {
+    if (!scanning) return;
+
+    const elapsed  = now - scanStartTime;
+    const progress = Math.min(elapsed / SCAN_DURATION, 1);
+    scanY = progress * canvas.height;
+
+    scanCtx.clearRect(0, 0, scanCanvas.width, scanCanvas.height);
+
+    // Bright scan line
+    const lineH = Math.max(2, canvas.height * 0.004);
+    const grad  = scanCtx.createLinearGradient(0, scanY - lineH * 6, 0, scanY + lineH * 6);
+    grad.addColorStop(0,   "rgba(240,238,230,0)");
+    grad.addColorStop(0.4, "rgba(240,238,230,0.12)");
+    grad.addColorStop(0.5, "rgba(240,238,230,0.55)");
+    grad.addColorStop(0.6, "rgba(240,238,230,0.12)");
+    grad.addColorStop(1,   "rgba(240,238,230,0)");
+
+    scanCtx.fillStyle = grad;
+    scanCtx.fillRect(0, scanY - lineH * 6, scanCanvas.width, lineH * 12);
+
+    if (progress < 1) {
+      requestAnimationFrame(animateScan);
+    } else {
+      scanning = false;
+      scanCtx.clearRect(0, 0, scanCanvas.width, scanCanvas.height);
+      onComplete();
+    }
   }
 
-  return currentCrop;
+  requestAnimationFrame(animateScan);
 }
 
 // ------------------------------------------------
 // DOT DITHER ENGINE
 // ------------------------------------------------
 
-
 function renderDither(source, crop = null) {
+  const gap = 4;
+  const cols = Math.floor(canvas.width  / gap);
+  const rows = Math.floor(canvas.height / gap);
 
-  const cols = Math.floor(canvas.width / 4);
-  const rows = Math.floor(canvas.height / 4);
-
-  const temp = document.createElement("canvas");
-  temp.width = cols;
-  temp.height = rows;
-
-  const sample = temp.getContext("2d", {
-    willReadFrequently: true
-  });
+  const temp    = document.createElement("canvas");
+  temp.width    = cols;
+  temp.height   = rows;
+  const sample  = temp.getContext("2d", { willReadFrequently: true });
 
   sample.save();
   sample.translate(cols, 0);
   sample.scale(-1, 1);
 
   if (crop) {
-    sample.drawImage(
-      source,
-      crop.x, crop.y,
-      crop.width, crop.height,
-      0, 0, cols, rows
-    );
+    sample.drawImage(source, crop.x, crop.y, crop.width, crop.height, 0, 0, cols, rows);
   } else {
-    sample.drawImage(
-      source,
-      0, 0,
-      video.videoWidth,
-      video.videoHeight,
-      0, 0, cols, rows
-    );
+    sample.drawImage(source, 0, 0, video.videoWidth, video.videoHeight, 0, 0, cols, rows);
   }
 
   sample.restore();
 
-  const image = sample.getImageData(
-    0, 0, cols, rows
-  );
-
+  const image  = sample.getImageData(0, 0, cols, rows);
   const pixels = image.data;
 
-  // Calculate grayscale values.
   const gray = new Float32Array(cols * rows);
-
   for (let i = 0; i < gray.length; i++) {
     const p = i * 4;
-
-    gray[i] =
-      0.2126 * pixels[p] +
-      0.7152 * pixels[p + 1] +
-      0.0722 * pixels[p + 2];
+    gray[i] = 0.2126 * pixels[p] + 0.7152 * pixels[p + 1] + 0.0722 * pixels[p + 2];
   }
 
-  // Local contrast enhancement.
   ctx.fillStyle = "#080808";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  const gap = 4;
   const maxRadius = 1.85;
 
   for (let y = 0; y < rows; y++) {
@@ -636,45 +738,22 @@ function renderDither(source, crop = null) {
       const index = y * cols + x;
       const value = gray[index];
 
-      // Sample surrounding pixels for local contrast.
-      let sum = 0;
-      let count = 0;
-
+      let sum = 0, count = 0;
       for (let oy = -3; oy <= 3; oy += 3) {
         for (let ox = -3; ox <= 3; ox += 3) {
-
-          const sx = Math.max(
-            0, Math.min(cols - 1, x + ox)
-          );
-
-          const sy = Math.max(
-            0, Math.min(rows - 1, y + oy)
-          );
-
+          const sx = Math.max(0, Math.min(cols - 1, x + ox));
+          const sy = Math.max(0, Math.min(rows - 1, y + oy));
           sum += gray[sy * cols + sx];
           count++;
         }
       }
 
       const localMean = sum / count;
+      let adjusted = 128 + (value - localMean) * 1.15 + (localMean - 128) * 1.25;
+      adjusted = Math.max(0, Math.min(255, adjusted));
 
-      // Enhance details without destroying the tonal range.
-      let adjusted =
-        128 + (value - localMean) * 1.15 +
-        (localMean - 128) * 1.25;
-
-      adjusted = Math.max(
-        0, Math.min(255, adjusted)
-      );
-
-      // Gamma correction.
-      const intensity = Math.pow(
-        adjusted / 255, 0.78
-      );
-
-      // Variable-size dots.
-      const radius = intensity * maxRadius;
-
+      const intensity = Math.pow(adjusted / 255, 0.78);
+      const radius    = intensity * maxRadius;
       if (radius < 0.32) continue;
 
       const px = x * gap + gap / 2;
@@ -682,53 +761,48 @@ function renderDither(source, crop = null) {
 
       ctx.fillStyle = "#f0eee6";
 
-      ctx.fillRect(
-        px - radius,
-        py - radius,
-        radius * 2,
-        radius * 2
-      );
+      if (dotStyle === "circle") {
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (dotStyle === "cross") {
+        const r = radius * 1.1;
+        ctx.lineWidth = Math.max(0.5, radius * 0.6);
+        ctx.strokeStyle = "#f0eee6";
+        ctx.beginPath();
+        ctx.moveTo(px - r, py);
+        ctx.lineTo(px + r, py);
+        ctx.moveTo(px, py - r);
+        ctx.lineTo(px, py + r);
+        ctx.stroke();
+      } else {
+        // square (default)
+        ctx.fillRect(px - radius, py - radius, radius * 2, radius * 2);
+      }
     }
   }
 }
-
 
 // ------------------------------------------------
 // EYE DETECTION
 // ------------------------------------------------
 
-async function detectEyes(timestamp) {
-
+async function detectEyes() {
   if (!detector) {
-
     const loaded = await loadDetector();
-
     if (!loaded) return null;
-
   }
 
-  const result = detector.detectForVideo(
-    video,
-    performance.now()
-  );
+  const result = detector.detectForVideo(video, performance.now());
 
   if (result.faceLandmarks.length > 0) {
-
     missingFrames = 0;
-
     landmarks = result.faceLandmarks[0];
-
     return landmarks;
-
   }
 
   missingFrames++;
-
-  if (missingFrames > 2) {
-    landmarks = null;
-    currentCrop = null;
-  }
-
+  if (missingFrames > 2) { landmarks = null; currentCrop = null; }
   return null;
 }
 
@@ -737,69 +811,55 @@ async function detectEyes(timestamp) {
 // ------------------------------------------------
 
 async function renderLoop(timestamp = 0) {
-
   if (!running || captured) return;
 
   animation = requestAnimationFrame(renderLoop);
+  tickFrame();
 
   if (video.readyState < 2) return;
 
-  // FULL MODE — no detection needed, just dither the whole frame
   if (mode === "full") {
-
     renderDither(video);
-
-    $("status").textContent = "FULL FRAME ACTIVE";
-
+    $("status").textContent   = "FULL FRAME ACTIVE";
     $("stageBottom").textContent = "FULL FRAME / LIVE";
-
     return;
   }
 
-  // EYE MODE — throttle detection to ~15fps but always render something
-  const shouldDetect = timestamp - lastDetection >= 65;
+  // Eye / Iris mode — throttle detection
+  if (timestamp - lastDetection < 65) return;
+  lastDetection = timestamp;
 
-  if (shouldDetect) {
+  try {
+    const face = await detectEyes();
 
-    lastDetection = timestamp;
+    if (face) {
 
-    try {
+      // Blink check only in eye/iris mode
+      checkBlink(face);
 
-      const face = await detectEyes(timestamp);
+      const crop = smoothCrop(
+        mode === "iris" ? getIrisCrop(face) : getEyeCrop(face)
+      );
 
-      if (face) {
+      renderDither(video, crop);
 
-        const crop = smoothCrop(getEyeCrop(face));
+      $("status").textContent =
+        mode === "iris" ? "IRIS LOCKED" : "EYES TRACKED";
 
-        renderDither(video, crop);
+      $("stageBottom").textContent =
+        mode === "iris" ? "IRIS / LIVE" : "EYE REGION / LIVE";
 
-        $("status").textContent = "EYES TRACKED";
+      hidePlaceholder();
 
-        $("stageBottom").textContent = "EYE REGION / LIVE";
-
-        hidePlaceholder();
-
-      } else {
-
-        // No face found — show full dithered feed as fallback so screen isn't black
-        renderDither(video);
-
-        $("status").textContent = detector
-          ? "SEARCHING FOR EYES"
-          : "LOADING EYE TRACKER";
-
-        $("stageBottom").textContent = "AWAITING SUBJECT";
-
-      }
-
-    } catch (error) {
-
-      console.error(error);
-
+    } else {
+      renderDither(video);
+      $("status").textContent = detector ? "SEARCHING FOR EYES" : "LOADING EYE TRACKER";
+      $("stageBottom").textContent = "AWAITING SUBJECT";
     }
 
+  } catch (error) {
+    console.error(error);
   }
-
 }
 
 // ------------------------------------------------
@@ -807,94 +867,64 @@ async function renderLoop(timestamp = 0) {
 // ------------------------------------------------
 
 async function switchMode(nextMode) {
-
   if (mode === nextMode) return;
-
   mode = nextMode;
-
   captured = false;
   landmarks = null;
   currentCrop = null;
   missingFrames = 0;
+  earHistory = [];
 
-  $("eyeMode").classList.toggle(
-    "active", mode === "eye"
-  );
-
-  $("fullMode").classList.toggle(
-    "active", mode === "full"
-  );
+  $("eyeMode").classList.toggle("active",  mode === "eye");
+  $("irisMode").classList.toggle("active", mode === "iris");
+  $("fullMode").classList.toggle("active", mode === "full");
 
   $("capture").textContent = "CAPTURE";
   $("export").disabled = true;
 
-  if (mode === "eye") {
-
-    $("stageInfo").textContent = "LIVE FEED / EYE STUDY";
-
-    $("status").textContent = "SEARCHING FOR EYES";
-
-  } else {
-
-    $("stageInfo").textContent = "LIVE FEED / FULL FRAME";
-
-    $("status").textContent = "FULL FRAME ACTIVE";
-
-  }
-
   setCanvasMode();
-
   hidePlaceholder();
 
-  if (animation) {
-    cancelAnimationFrame(animation);
-  }
-
-  if (running) {
-    renderLoop();
-  }
-
+  if (animation) cancelAnimationFrame(animation);
+  if (running) renderLoop();
 }
 
 // ------------------------------------------------
-// CAPTURE
+// CAPTURE (with scanline)
 // ------------------------------------------------
 
 function captureArtwork() {
-
   if (!running) return;
 
   if (captured) {
-
     captured = false;
-
     $("capture").textContent = "CAPTURE";
     $("export").disabled = true;
-
     $("status").textContent =
-      mode === "eye" ? "SEARCHING FOR EYES" : "FULL FRAME ACTIVE";
-
+      mode === "full" ? "FULL FRAME ACTIVE" :
+      mode === "iris" ? "IRIS LOCKED" : "SEARCHING FOR EYES";
     renderLoop();
-
     return;
   }
 
-  // Eye mode requires a detected face.
-  if (mode === "eye" && !landmarks) {
+  if (mode !== "full" && !landmarks) {
     $("status").textContent = "NO EYES DETECTED";
     return;
   }
 
-  captured = true;
-
+  // Freeze loop, run scanline, then finalize
   cancelAnimationFrame(animation);
+  $("status").textContent = "SCANNING...";
+  $("capture").disabled = true;
 
-  $("capture").textContent = "RETAKE";
-  $("export").disabled = false;
-
-  $("status").textContent = "ARTWORK CAPTURED";
-  $("stageBottom").textContent = "CAPTURED / READY TO EXPORT";
-
+  startScanline(() => {
+    captured = true;
+    $("capture").textContent  = "RETAKE";
+    $("capture").disabled     = false;
+    $("export").disabled      = false;
+    $("status").textContent   = "ARTWORK CAPTURED";
+    $("stageBottom").textContent = "CAPTURED / READY TO EXPORT";
+  });
 }
 
 // ------------------------------------------------
@@ -902,72 +932,66 @@ function captureArtwork() {
 // ------------------------------------------------
 
 function exportArtwork() {
-
   if (!captured) return;
-
-  const link = document.createElement("a");
-
-  link.download =
-    `GAZE-${mode.toUpperCase()}-${Date.now()}.png`;
-
-  link.href = canvas.toDataURL("image/png");
-
+  const link      = document.createElement("a");
+  link.download   = `GAZE-${mode.toUpperCase()}-${Date.now()}.png`;
+  link.href       = canvas.toDataURL("image/png");
   link.click();
-
 }
 
 // ------------------------------------------------
 // PLACEHOLDER
 // ------------------------------------------------
 
-function hidePlaceholder() {
-  $("placeholder").classList.add("hide");
-}
+function hidePlaceholder() { $("placeholder").classList.add("hide"); }
 
 function showPlaceholder(title, description) {
-
   $("placeholderTitle").textContent = title;
-  $("placeholderText").innerHTML = description;
-
+  $("placeholderText").innerHTML    = description;
   $("placeholder").classList.remove("hide");
-
 }
 
 // ------------------------------------------------
 // EVENTS
 // ------------------------------------------------
 
-$("eyeMode").addEventListener("click", () => {
-  switchMode("eye");
-});
-
-$("fullMode").addEventListener("click", () => {
-  switchMode("full");
-});
+$("eyeMode").addEventListener("click",  () => switchMode("eye"));
+$("irisMode").addEventListener("click", () => switchMode("iris"));
+$("fullMode").addEventListener("click", () => switchMode("full"));
 
 $("capture").addEventListener("click", captureArtwork);
+$("export").addEventListener("click",  exportArtwork);
 
-$("export").addEventListener("click", exportArtwork);
+// Dot style buttons
+$("dotSquare").addEventListener("click", () => {
+  dotStyle = "square";
+  $("dotSquare").classList.add("active");
+  $("dotCircle").classList.remove("active");
+  $("dotCross").classList.remove("active");
+});
+
+$("dotCircle").addEventListener("click", () => {
+  dotStyle = "circle";
+  $("dotCircle").classList.add("active");
+  $("dotSquare").classList.remove("active");
+  $("dotCross").classList.remove("active");
+});
+
+$("dotCross").addEventListener("click", () => {
+  dotStyle = "cross";
+  $("dotCross").classList.add("active");
+  $("dotSquare").classList.remove("active");
+  $("dotCircle").classList.remove("active");
+});
 
 // ------------------------------------------------
 // CLEANUP
 // ------------------------------------------------
 
 function cleanup() {
-
   running = false;
-
-  if (animation) {
-    cancelAnimationFrame(animation);
-  }
-
-  if (stream) {
-
-    stream.getTracks().forEach(track => track.stop());
-
-    stream = null;
-  }
-
+  if (animation) cancelAnimationFrame(animation);
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
 }
 
 window.addEventListener("pagehide", cleanup);
