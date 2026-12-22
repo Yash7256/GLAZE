@@ -1,0 +1,976 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+
+<title>GAZE — The Art of Being Seen</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500&display=swap');
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #080808;
+  color: #e9e7df;
+  font-family: Manrope, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  height: 65px;
+  padding: 0 4%;
+  border-bottom: 1px solid #242424;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font: 17px 'DM Mono', monospace;
+  letter-spacing: 6px;
+}
+
+.status {
+  color: #88877e;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 2px;
+}
+
+main {
+  width: min(1500px, 96%);
+  margin: auto;
+  padding: 38px 0;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 25px;
+}
+
+.eyebrow {
+  color: #77776f;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 3px;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 52px);
+  font-weight: 300;
+  letter-spacing: -2px;
+  margin: 12px 0 0;
+}
+
+h1 span { color: #77776f; }
+
+.description {
+  color: #77776f;
+  text-align: right;
+  font: 9px/1.9 'DM Mono', monospace;
+  letter-spacing: 1px;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.mode {
+  min-width: 110px;
+  padding: 12px 20px;
+  border: 1px solid #30302c;
+  color: #88877e;
+  background: transparent;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.mode.active {
+  background: #e9e7df;
+  border-color: #e9e7df;
+  color: #080808;
+}
+
+.stage {
+  width: 100%;
+  aspect-ratio: 2.5 / 1;
+  background: #080808;
+  border: 1px solid #292929;
+  overflow: hidden;
+  position: relative;
+  transition: aspect-ratio .25s;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage-info {
+  position: absolute;
+  top: 17px;
+  left: 19px;
+  z-index: 2;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 2px;
+  color: #85847c;
+  pointer-events: none;
+}
+
+.stage-bottom {
+  position: absolute;
+  bottom: 17px;
+  right: 19px;
+  z-index: 2;
+  font: 9px 'DM Mono', monospace;
+  color: #77776f;
+  pointer-events: none;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity .4s;
+}
+
+.placeholder.hide { opacity: 0; }
+
+.symbol {
+  font-size: 35px;
+  margin-bottom: 15px;
+  color: #aaa79b;
+}
+
+.placeholder strong {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 3px;
+}
+
+.placeholder p {
+  color: #77776f;
+  font: 9px/2 'DM Mono', monospace;
+  margin-top: 10px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.action {
+  min-width: 160px;
+  padding: 14px 24px;
+  border: 1px solid #393933;
+  background: transparent;
+  color: #e9e7df;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.action.primary {
+  background: #e9e7df;
+  color: #080808;
+  border-color: #e9e7df;
+}
+
+.action:hover:not(:disabled) { opacity: .8; }
+
+.action:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+}
+
+.privacy {
+  text-align: center;
+  margin-top: 24px;
+  color: #65655f;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 1px;
+}
+
+footer {
+  border-top: 1px solid #242424;
+  padding: 20px 4%;
+  display: flex;
+  justify-content: space-between;
+  color: #65655f;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 1px;
+  gap: 10px;
+}
+
+video { display: none; }
+
+@media(max-width:650px) {
+  main { padding: 28px 0; }
+  .heading { display: block; }
+  .description {
+    text-align: left;
+    margin-top: 15px;
+  }
+  .mode { flex: 1; }
+  .actions { gap: 8px; }
+  .action {
+    min-width: 0;
+    flex: 1;
+    padding: 14px 8px;
+  }
+  footer { font-size: 8px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">GAZE.</div>
+  <div class="status" id="status">INITIALIZING</div>
+</header>
+
+<main>
+
+  <section class="heading">
+    <div>
+      <div class="eyebrow">AN INTERACTIVE VISUAL EXPERIMENT / 001</div>
+      <h1>The art of <span>being seen.</span></h1>
+    </div>
+
+    <div class="description">
+      NO FACE. NO IDENTITY.<br>
+      JUST A MOMENT, PRESERVED IN PIXELS.
+    </div>
+  </section>
+
+  <!-- MODE SELECTION -->
+
+  <div class="mode-switch">
+    <button class="mode active" id="eyeMode">01 / EYE</button>
+    <button class="mode" id="fullMode">02 / FULL</button>
+  </div>
+
+  <!-- ARTWORK -->
+
+  <section class="stage" id="stage">
+
+    <canvas id="art" width="1500" height="600"></canvas>
+
+    <div class="stage-info" id="stageInfo">
+      LIVE FEED / EYE STUDY
+    </div>
+
+    <div class="stage-bottom" id="stageBottom">
+      WAITING FOR SUBJECT
+    </div>
+
+    <div class="placeholder" id="placeholder">
+      <div class="symbol">◉</div>
+      <strong id="placeholderTitle">A MOMENT IS WAITING</strong>
+      <p id="placeholderText">
+        Allow camera access to begin.<br>
+        Your image stays on this device.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- ONLY TWO ACTIONS -->
+
+  <div class="actions">
+    <button class="action primary" id="capture" disabled>
+      CAPTURE
+    </button>
+
+    <button class="action" id="export" disabled>
+      EXPORT ↓
+    </button>
+  </div>
+
+  <div class="privacy">
+    YOUR CAMERA. YOUR MOMENT. NO UPLOADS. NO STORAGE.
+  </div>
+
+</main>
+
+<footer>
+  <span>GAZE / 001</span>
+  <span>AN EXPERIMENT IN PERCEPTION</span>
+  <span>2026</span>
+</footer>
+
+<video id="camera" autoplay muted playsinline></video>
+
+<script type="module">
+
+import {
+  FaceLandmarker,
+  FilesetResolver
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
+
+// ------------------------------------------------
+// ELEMENTS
+// ------------------------------------------------
+
+const $ = id => document.getElementById(id);
+
+const video = $("camera");
+const canvas = $("art");
+const ctx = canvas.getContext("2d", {
+  alpha: false
+});
+
+const stage = $("stage");
+
+const W = 1500;
+
+// ------------------------------------------------
+// STATE
+// ------------------------------------------------
+
+let stream = null;
+let detector = null;
+
+let running = false;
+let captured = false;
+let mode = "eye";
+
+let animation = null;
+let lastDetection = 0;
+
+let landmarks = null;
+let currentCrop = null;
+let missingFrames = 0;
+
+const DOT_GAP = 6;
+const MAX_DOT = 2.35;
+
+// ------------------------------------------------
+// CAMERA INITIALIZATION
+// ------------------------------------------------
+
+async function startCamera() {
+
+  try {
+
+    $("status").textContent = "REQUESTING CAMERA";
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: "user",
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      }
+    });
+
+    video.srcObject = stream;
+
+    await video.play();
+
+    running = true;
+
+    $("capture").disabled = false;
+
+    // Initial mode
+    setCanvasMode();
+
+    $("status").textContent = "CAMERA ACTIVE";
+
+    hidePlaceholder();
+
+    renderLoop();
+
+  } catch (error) {
+
+    console.error(error);
+
+    $("status").textContent = "CAMERA UNAVAILABLE";
+
+    showPlaceholder(
+      "CAMERA ACCESS REQUIRED",
+      "Allow camera permission to begin.<br>Use HTTPS or localhost."
+    );
+
+  }
+}
+
+// ------------------------------------------------
+// LOAD EYE DETECTOR ONLY WHEN NEEDED
+// ------------------------------------------------
+
+async function loadDetector() {
+
+  if (detector) return true;
+
+  $("status").textContent = "LOADING EYE TRACKER";
+
+  try {
+
+    const vision = await FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+    );
+
+    detector = await FaceLandmarker.createFromOptions(
+      vision,
+      {
+        baseOptions: {
+          modelAssetPath:
+            "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+          delegate: "CPU"
+        },
+        runningMode: "VIDEO",
+        numFaces: 1
+      }
+    );
+
+    return true;
+
+  } catch (error) {
+
+    console.error("Eye tracker:", error);
+
+    $("status").textContent = "TRACKER UNAVAILABLE";
+
+    return false;
+  }
+}
+
+// ------------------------------------------------
+// CANVAS DIMENSIONS
+// ------------------------------------------------
+
+function setCanvasMode() {
+
+  if (!video.videoWidth) return;
+
+  if (mode === "eye") {
+
+    canvas.width = W;
+    canvas.height = 600;
+
+    stage.style.aspectRatio = "2.5 / 1";
+
+    $("stageInfo").textContent = "LIVE FEED / EYE STUDY";
+
+  } else {
+
+    // Preserve the entire camera frame without cropping.
+    const aspect = video.videoWidth / video.videoHeight;
+
+    canvas.width = W;
+    canvas.height = Math.round(W / aspect);
+
+    stage.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
+
+    $("stageInfo").textContent = "LIVE FEED / FULL FRAME";
+
+  }
+}
+
+// ------------------------------------------------
+// EYE CROP
+// ------------------------------------------------
+
+function getEyeCrop(face) {
+
+  // Outer and inner corners of both eyes.
+  const leftOuter = face[33];
+  const rightOuter = face[263];
+
+  const leftInner = face[133];
+  const rightInner = face[362];
+
+  const eyeCenterX =
+    (leftOuter.x + rightOuter.x) / 2 *
+    video.videoWidth;
+
+  const eyeCenterY =
+    (
+      leftOuter.y +
+      rightOuter.y +
+      leftInner.y +
+      rightInner.y
+    ) / 4 * video.videoHeight;
+
+  const eyeDistance =
+    Math.abs(rightOuter.x - leftOuter.x) *
+    video.videoWidth;
+
+  // Wider framing to preserve eyebrows and eye details.
+  const width = eyeDistance * 1.9;
+  const height = width / (canvas.width / canvas.height);
+
+  let x = eyeCenterX - width / 2;
+  let y = eyeCenterY - height * 0.52;
+
+  x = Math.max(0, Math.min(
+    video.videoWidth - width, x
+  ));
+
+  y = Math.max(0, Math.min(
+    video.videoHeight - height, y
+  ));
+
+  return { x, y, width, height };
+}
+
+// ------------------------------------------------
+// SMOOTH TRACKING
+// ------------------------------------------------
+
+function smoothCrop(target) {
+
+  if (!currentCrop) {
+    currentCrop = { ...target };
+    return currentCrop;
+  }
+
+  const smoothing = 0.20;
+
+  for (const key of ["x", "y", "width", "height"]) {
+
+    currentCrop[key] +=
+      (target[key] - currentCrop[key]) * smoothing;
+
+  }
+
+  return currentCrop;
+}
+
+// ------------------------------------------------
+// DOT DITHER ENGINE
+// ------------------------------------------------
+
+
+function renderDither(source, crop = null) {
+
+  const cols = Math.floor(canvas.width / 4);
+  const rows = Math.floor(canvas.height / 4);
+
+  const temp = document.createElement("canvas");
+  temp.width = cols;
+  temp.height = rows;
+
+  const sample = temp.getContext("2d", {
+    willReadFrequently: true
+  });
+
+  sample.save();
+  sample.translate(cols, 0);
+  sample.scale(-1, 1);
+
+  if (crop) {
+    sample.drawImage(
+      source,
+      crop.x, crop.y,
+      crop.width, crop.height,
+      0, 0, cols, rows
+    );
+  } else {
+    sample.drawImage(
+      source,
+      0, 0,
+      video.videoWidth,
+      video.videoHeight,
+      0, 0, cols, rows
+    );
+  }
+
+  sample.restore();
+
+  const image = sample.getImageData(
+    0, 0, cols, rows
+  );
+
+  const pixels = image.data;
+
+  // Calculate grayscale values.
+  const gray = new Float32Array(cols * rows);
+
+  for (let i = 0; i < gray.length; i++) {
+    const p = i * 4;
+
+    gray[i] =
+      0.2126 * pixels[p] +
+      0.7152 * pixels[p + 1] +
+      0.0722 * pixels[p + 2];
+  }
+
+  // Local contrast enhancement.
+  ctx.fillStyle = "#080808";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const gap = 4;
+  const maxRadius = 1.85;
+
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+
+      const index = y * cols + x;
+      const value = gray[index];
+
+      // Sample surrounding pixels for local contrast.
+      let sum = 0;
+      let count = 0;
+
+      for (let oy = -3; oy <= 3; oy += 3) {
+        for (let ox = -3; ox <= 3; ox += 3) {
+
+          const sx = Math.max(
+            0, Math.min(cols - 1, x + ox)
+          );
+
+          const sy = Math.max(
+            0, Math.min(rows - 1, y + oy)
+          );
+
+          sum += gray[sy * cols + sx];
+          count++;
+        }
+      }
+
+      const localMean = sum / count;
+
+      // Enhance details without destroying the tonal range.
+      let adjusted =
+        128 + (value - localMean) * 1.15 +
+        (localMean - 128) * 1.25;
+
+      adjusted = Math.max(
+        0, Math.min(255, adjusted)
+      );
+
+      // Gamma correction.
+      const intensity = Math.pow(
+        adjusted / 255, 0.78
+      );
+
+      // Variable-size dots.
+      const radius = intensity * maxRadius;
+
+      if (radius < 0.32) continue;
+
+      const px = x * gap + gap / 2;
+      const py = y * gap + gap / 2;
+
+      ctx.fillStyle = "#f0eee6";
+
+      ctx.fillRect(
+        px - radius,
+        py - radius,
+        radius * 2,
+        radius * 2
+      );
+    }
+  }
+}
+
+
+// ------------------------------------------------
+// EYE DETECTION
+// ------------------------------------------------
+
+async function detectEyes(timestamp) {
+
+  if (!detector) {
+
+    const loaded = await loadDetector();
+
+    if (!loaded) return null;
+
+  }
+
+  const result = detector.detectForVideo(
+    video,
+    performance.now()
+  );
+
+  if (result.faceLandmarks.length > 0) {
+
+    missingFrames = 0;
+
+    landmarks = result.faceLandmarks[0];
+
+    return landmarks;
+
+  }
+
+  missingFrames++;
+
+  if (missingFrames > 2) {
+    landmarks = null;
+    currentCrop = null;
+  }
+
+  return null;
+}
+
+// ------------------------------------------------
+// MAIN RENDER LOOP
+// ------------------------------------------------
+
+async function renderLoop(timestamp = 0) {
+
+  if (!running || captured) return;
+
+  animation = requestAnimationFrame(renderLoop);
+
+  if (video.readyState < 2) return;
+
+  // FULL MODE
+  // No facial detection. Process everything in frame.
+
+  if (mode === "full") {
+
+    renderDither(video);
+
+    $("status").textContent = "FULL FRAME ACTIVE";
+
+    $("stageBottom").textContent = "FULL FRAME / LIVE";
+
+    return;
+  }
+
+  // EYE MODE
+  // Detect and isolate eyes.
+
+  if (timestamp - lastDetection < 65) return;
+
+  lastDetection = timestamp;
+
+  try {
+
+    const face = await detectEyes(timestamp);
+
+    if (!face) {
+
+      $("status").textContent = "SEARCHING FOR EYES";
+
+      $("stageBottom").textContent = "AWAITING SUBJECT";
+
+      ctx.fillStyle = "#080808";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      return;
+    }
+
+    const crop = smoothCrop(getEyeCrop(face));
+
+    renderDither(video, crop);
+
+    $("status").textContent = "EYES TRACKED";
+
+    $("stageBottom").textContent = "EYE REGION / LIVE";
+
+    hidePlaceholder();
+
+  } catch (error) {
+
+    console.error(error);
+
+  }
+
+}
+
+// ------------------------------------------------
+// SWITCH MODES
+// ------------------------------------------------
+
+async function switchMode(nextMode) {
+
+  if (mode === nextMode) return;
+
+  mode = nextMode;
+
+  captured = false;
+  landmarks = null;
+  currentCrop = null;
+  missingFrames = 0;
+
+  $("eyeMode").classList.toggle(
+    "active", mode === "eye"
+  );
+
+  $("fullMode").classList.toggle(
+    "active", mode === "full"
+  );
+
+  $("capture").textContent = "CAPTURE";
+  $("export").disabled = true;
+
+  if (mode === "eye") {
+
+    $("stageInfo").textContent = "LIVE FEED / EYE STUDY";
+
+    $("status").textContent = "SEARCHING FOR EYES";
+
+  } else {
+
+    $("stageInfo").textContent = "LIVE FEED / FULL FRAME";
+
+    $("status").textContent = "FULL FRAME ACTIVE";
+
+  }
+
+  setCanvasMode();
+
+  hidePlaceholder();
+
+  if (animation) {
+    cancelAnimationFrame(animation);
+  }
+
+  if (running) {
+    renderLoop();
+  }
+
+}
+
+// ------------------------------------------------
+// CAPTURE
+// ------------------------------------------------
+
+function captureArtwork() {
+
+  if (!running) return;
+
+  if (captured) {
+
+    captured = false;
+
+    $("capture").textContent = "CAPTURE";
+    $("export").disabled = true;
+
+    $("status").textContent =
+      mode === "eye" ? "SEARCHING FOR EYES" : "FULL FRAME ACTIVE";
+
+    renderLoop();
+
+    return;
+  }
+
+  // Eye mode requires a detected face.
+  if (mode === "eye" && !landmarks) {
+    $("status").textContent = "NO EYES DETECTED";
+    return;
+  }
+
+  captured = true;
+
+  cancelAnimationFrame(animation);
+
+  $("capture").textContent = "RETAKE";
+  $("export").disabled = false;
+
+  $("status").textContent = "ARTWORK CAPTURED";
+  $("stageBottom").textContent = "CAPTURED / READY TO EXPORT";
+
+}
+
+// ------------------------------------------------
+// EXPORT
+// ------------------------------------------------
+
+function exportArtwork() {
+
+  if (!captured) return;
+
+  const link = document.createElement("a");
+
+  link.download =
+    `GAZE-${mode.toUpperCase()}-${Date.now()}.png`;
+
+  link.href = canvas.toDataURL("image/png");
+
+  link.click();
+
+}
+
+// ------------------------------------------------
+// PLACEHOLDER
+// ------------------------------------------------
+
+function hidePlaceholder() {
+  $("placeholder").classList.add("hide");
+}
+
+function showPlaceholder(title, description) {
+
+  $("placeholderTitle").textContent = title;
+  $("placeholderText").innerHTML = description;
+
+  $("placeholder").classList.remove("hide");
+
+}
+
+// ------------------------------------------------
+// EVENTS
+// ------------------------------------------------
+
+$("eyeMode").addEventListener("click", () => {
+  switchMode("eye");
+});
+
+$("fullMode").addEventListener("click", () => {
+  switchMode("full");
+});
+
+$("capture").addEventListener("click", captureArtwork);
+
+$("export").addEventListener("click", exportArtwork);
+
+// ------------------------------------------------
+// CLEANUP
+// ------------------------------------------------
+
+function cleanup() {
+
+  running = false;
+
+  if (animation) {
+    cancelAnimationFrame(animation);
+  }
+
+  if (stream) {
+
+    stream.getTracks().forEach(track => track.stop());
+
+    stream = null;
+  }
+
+}
+
+window.addEventListener("pagehide", cleanup);
+
+// ------------------------------------------------
+// START
+// ------------------------------------------------
+
+startCamera();
+
+</script>
+
+</body>
+</html>
