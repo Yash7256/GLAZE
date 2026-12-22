@@ -105,9 +105,16 @@ h1 span { color: #77776f; }
   gap: 8px;
 }
 
+.right-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 .dot-switch {
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 
 .mode, .dot-btn {
@@ -123,14 +130,118 @@ h1 span { color: #77776f; }
 }
 
 .dot-btn {
-  min-width: 70px;
-  padding: 12px 14px;
+  min-width: 44px;
+  padding: 10px 12px;
+}
+
+.mode:hover:not(.active), .dot-btn:hover:not(.active) {
+  border-color: #5a5a52;
+  color: #e9e7df;
 }
 
 .mode.active, .dot-btn.active {
   background: #e9e7df;
   border-color: #e9e7df;
   color: #080808;
+}
+
+/* Color controls */
+.color-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+  border-left: 1px solid #242424;
+  flex-wrap: wrap;
+}
+
+.preset-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.preset-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #383833;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  background: #080808;
+  transition: transform .15s, border-color .15s;
+}
+
+.preset-swatch:hover {
+  transform: scale(1.08);
+  border-color: #9e9d93;
+}
+
+.preset-swatch.active {
+  border-color: #e9e7df;
+  box-shadow: 0 0 0 1px #e9e7df;
+}
+
+.picker-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.picker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 9px;
+  border: 1px solid #30302c;
+  color: #88877e;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+  user-select: none;
+}
+
+.picker-label:hover {
+  border-color: #5a5a52;
+  color: #e9e7df;
+}
+
+.picker-label input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid #4a4a43;
+  background: transparent;
+  cursor: pointer;
+}
+
+.picker-label input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.picker-label input[type="color"]::-webkit-color-swatch { border: none; }
+.picker-label input[type="color"]::-moz-color-swatch { border: none; }
+
+.swap-btn {
+  height: 36px;
+  width: 36px;
+  padding: 0;
+  border: 1px solid #30302c;
+  background: transparent;
+  color: #88877e;
+  font: 13px 'DM Mono', monospace;
+  cursor: pointer;
+  transition: .2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.swap-btn:hover {
+  border-color: #5a5a52;
+  color: #e9e7df;
 }
 
 .stage {
@@ -299,12 +410,364 @@ footer {
 
 video { display: none; }
 
+/* Export / Frame Studio Modal */
+.export-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(4, 4, 4, 0.86);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
+.export-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.export-modal {
+  width: min(1060px, 100%);
+  max-height: 92vh;
+  background: #0c0c0b;
+  border: 1px solid #2b2b27;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(8px);
+  transition: transform .2s ease;
+}
+
+.export-overlay.open .export-modal {
+  transform: translateY(0);
+}
+
+.export-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 22px;
+  border-bottom: 1px solid #22221f;
+}
+
+.export-title {
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: 2.5px;
+  color: #e9e7df;
+}
+
+.export-subtitle {
+  color: #6f6e67;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 1.5px;
+  margin-left: 12px;
+}
+
+.export-close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #2e2e2a;
+  background: transparent;
+  color: #9e9d93;
+  font: 14px 'DM Mono', monospace;
+  cursor: pointer;
+  transition: .15s;
+}
+
+.export-close:hover {
+  border-color: #e9e7df;
+  color: #e9e7df;
+}
+
+.export-body {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.export-preview-wrap {
+  background: #060606;
+  background-image:
+    radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  min-height: 320px;
+  overflow: auto;
+  position: relative;
+}
+
+#exportPreview {
+  max-width: 100%;
+  max-height: 58vh;
+  width: auto;
+  height: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  display: block;
+}
+
+.export-dims {
+  margin-top: 14px;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 1.5px;
+  color: #65655f;
+}
+
+.export-controls {
+  border-left: 1px solid #22221f;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+}
+
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ctrl-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 2px;
+  color: #88877e;
+}
+
+.ctrl-label span:last-child {
+  color: #5c5b55;
+}
+
+.frame-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.frame-btn {
+  padding: 10px 8px;
+  border: 1px solid #2c2c28;
+  background: transparent;
+  color: #9e9d93;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: .15s;
+  text-align: center;
+}
+
+.frame-btn:hover:not(.active) {
+  border-color: #5a5a52;
+  color: #e9e7df;
+}
+
+.frame-btn.active {
+  background: #e9e7df;
+  border-color: #e9e7df;
+  color: #080808;
+}
+
+.frame-btn.span-2 {
+  grid-column: span 2;
+}
+
+.frame-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.frame-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #3a3a35;
+  cursor: pointer;
+  transition: transform .15s, border-color .15s;
+}
+
+.frame-swatch:hover { transform: scale(1.08); }
+
+.frame-swatch.active {
+  border-color: #e9e7df;
+  box-shadow: 0 0 0 1px #e9e7df;
+}
+
+.frame-match-btn {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid #30302c;
+  background: transparent;
+  color: #88877e;
+  font: 8px 'DM Mono', monospace;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: .15s;
+}
+
+.frame-match-btn:hover {
+  border-color: #66665e;
+  color: #e9e7df;
+}
+
+.frame-color-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #3a3a35;
+  background: transparent;
+  cursor: pointer;
+}
+
+.frame-color-input::-webkit-color-swatch-wrapper { padding: 0; }
+.frame-color-input::-webkit-color-swatch { border: none; }
+.frame-color-input::-moz-color-swatch { border: none; }
+
+.range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: #2f2f2b;
+  outline: none;
+  cursor: pointer;
+}
+
+.range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  background: #e9e7df;
+  border: none;
+  cursor: pointer;
+}
+
+.range-input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: #e9e7df;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.toggle-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #2c2c28;
+  background: transparent;
+  color: #9e9d93;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: .15s;
+}
+
+.toggle-btn.active {
+  border-color: #66665e;
+  color: #e9e7df;
+}
+
+.toggle-pill {
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: #65655f;
+}
+
+.toggle-btn.active .toggle-pill {
+  color: #e9e7df;
+}
+
+.caption-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #2c2c28;
+  background: #080808;
+  color: #e9e7df;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: 1px;
+  outline: none;
+  transition: border-color .15s;
+}
+
+.caption-input:focus {
+  border-color: #88877e;
+}
+
+.caption-input::placeholder {
+  color: #4f4f4a;
+}
+
+.format-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.ctrl-group.hidden { display: none; }
+
+.export-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid #22221f;
+  background: #0a0a09;
+}
+
+.export-footer .action {
+  min-width: 140px;
+  padding: 12px 20px;
+}
+
+@media(max-width:840px) {
+  .export-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .export-preview-wrap {
+    padding: 18px;
+    min-height: 220px;
+  }
+  #exportPreview {
+    max-height: 36vh;
+  }
+  .export-controls {
+    border-left: none;
+    border-top: 1px solid #22221f;
+    overflow-y: visible;
+  }
+}
+
 @media(max-width:650px) {
   main { padding: 28px 0; }
   .heading { display: block; }
   .description { text-align: left; margin-top: 15px; }
-  .controls-row { flex-direction: column; align-items: flex-start; }
+  .controls-row { flex-direction: column; align-items: stretch; }
+  .mode-switch { width: 100%; }
   .mode { flex: 1; }
+  .right-controls { justify-content: space-between; }
+  .color-controls { padding-left: 0; border-left: none; width: 100%; }
   .actions { gap: 8px; }
   .action {
     min-width: 0;
@@ -312,6 +775,9 @@ video { display: none; }
     padding: 14px 8px;
   }
   footer { font-size: 8px; }
+  .export-overlay { padding: 10px; }
+  .export-footer { justify-content: stretch; }
+  .export-footer .action { flex: 1; min-width: 0; }
 }
 </style>
 </head>
@@ -343,14 +809,32 @@ video { display: none; }
 
     <div class="mode-switch">
       <button class="mode active" id="eyeMode">01 / EYE</button>
-      <button class="mode" id="irisMode">02 / IRIS</button>
-      <button class="mode" id="fullMode">03 / FULL</button>
+      <button class="mode" id="fullMode">02 / FULL</button>
     </div>
 
-    <div class="dot-switch">
-      <button class="dot-btn active" id="dotSquare" title="Square dots">▪</button>
-      <button class="dot-btn" id="dotCircle" title="Round dots">●</button>
-      <button class="dot-btn" id="dotCross" title="Cross marks">✕</button>
+    <div class="right-controls">
+
+      <div class="dot-switch">
+        <button class="dot-btn active" id="dotSquare" title="Square dots">▪</button>
+        <button class="dot-btn" id="dotCircle" title="Round dots">●</button>
+        <button class="dot-btn" id="dotCross" title="Cross marks">✕</button>
+      </div>
+
+      <div class="color-controls" aria-label="Artwork colors">
+        <div class="preset-group" id="colorPresets"></div>
+        <div class="picker-group">
+          <label class="picker-label" title="Dot / ink color">
+            <span>INK</span>
+            <input type="color" id="inkPicker" value="#f0eee6" aria-label="Ink color">
+          </label>
+          <label class="picker-label" title="Background color">
+            <span>BG</span>
+            <input type="color" id="bgPicker" value="#080808" aria-label="Background color">
+          </label>
+          <button class="swap-btn" id="swapColors" title="Swap ink and background" aria-label="Swap colors">⇄</button>
+        </div>
+      </div>
+
     </div>
 
   </div>
@@ -392,6 +876,87 @@ video { display: none; }
   <span>2026</span>
 </footer>
 
+<div class="export-overlay" id="exportOverlay" role="dialog" aria-modal="true" aria-labelledby="exportDialogTitle">
+  <div class="export-modal">
+
+    <div class="export-header">
+      <div>
+        <span class="export-title" id="exportDialogTitle">EXPORT STUDIO</span>
+        <span class="export-subtitle" id="exportSubtitle">FRAME &amp; DOWNLOAD</span>
+      </div>
+      <button class="export-close" id="exportClose" title="Close" aria-label="Close export dialog">×</button>
+    </div>
+
+    <div class="export-body">
+
+      <div class="export-preview-wrap">
+        <canvas id="exportPreview"></canvas>
+        <div class="export-dims" id="exportDims">1500 × 600 PX</div>
+      </div>
+
+      <div class="export-controls">
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>FRAME</span><span id="frameStyleReadout">MATTE</span></div>
+          <div class="frame-grid" id="frameGrid">
+            <button class="frame-btn" data-frame="none">NONE</button>
+            <button class="frame-btn" data-frame="border">BORDER</button>
+            <button class="frame-btn active" data-frame="matte">MATTE</button>
+            <button class="frame-btn" data-frame="polaroid">POLAROID</button>
+            <button class="frame-btn" data-frame="film">35MM FILM</button>
+            <button class="frame-btn" data-frame="viewfinder">VIEWFINDER</button>
+            <button class="frame-btn span-2" data-frame="editorial">EDITORIAL POSTER</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group" id="frameColorGroup">
+          <div class="ctrl-label"><span>FRAME COLOR</span><span id="frameColorHex">#E9E7DF</span></div>
+          <div class="frame-swatch-row">
+            <button class="frame-swatch" data-fcolor="#080808" style="background:#080808" title="Obsidian"></button>
+            <button class="frame-swatch" data-fcolor="#181816" style="background:#181816" title="Charcoal"></button>
+            <button class="frame-swatch" data-fcolor="#2a2824" style="background:#2a2824" title="Graphite"></button>
+            <button class="frame-swatch" data-fcolor="#e9e7df" style="background:#e9e7df" title="Bone"></button>
+            <button class="frame-swatch" data-fcolor="#d8d1c2" style="background:#d8d1c2" title="Warm Paper"></button>
+            <button class="frame-swatch" data-fcolor="#ffffff" style="background:#ffffff" title="White"></button>
+            <input type="color" class="frame-color-input" id="frameColorPicker" value="#e9e7df" title="Custom frame color" aria-label="Custom frame color">
+            <button class="frame-match-btn" id="matchBgBtn" title="Match artwork background">MATCH BG</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group" id="frameScaleGroup">
+          <div class="ctrl-label"><span>PADDING</span><span id="frameScaleReadout">100%</span></div>
+          <input type="range" class="range-input" id="frameScale" min="0.5" max="1.8" step="0.05" value="1">
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>METADATA</span></div>
+          <button class="toggle-btn active" id="toggleCaption" type="button">
+            <span>CAPTION / STAMP</span>
+            <span class="toggle-pill" id="captionState">ON</span>
+          </button>
+          <input type="text" class="caption-input" id="customCaption" maxlength="48" placeholder="NO FACE. NO IDENTITY." aria-label="Custom caption">
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-label"><span>FORMAT</span></div>
+          <div class="format-row">
+            <button class="frame-btn active" data-format="png">PNG</button>
+            <button class="frame-btn" data-format="jpeg">JPG</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="export-footer">
+      <button class="action" id="exportCancel">CANCEL</button>
+      <button class="action primary" id="exportDownload">DOWNLOAD ↓</button>
+    </div>
+
+  </div>
+</div>
+
 <video id="camera" autoplay muted playsinline></video>
 
 <script type="module">
@@ -413,8 +978,32 @@ const ctx        = canvas.getContext("2d", { alpha: false });
 const scanCanvas = $("scanOverlay");
 const scanCtx    = scanCanvas.getContext("2d");
 const stage      = $("stage");
+const exportPreview = $("exportPreview");
+const exportCtx     = exportPreview.getContext("2d", { alpha: false });
 
 const W = 1500;
+const GAP = 4;
+
+// Curated editorial color presets (ink on bg)
+const COLOR_PRESETS = [
+  { name: "Bone",     ink: "#f0eee6", bg: "#080808" },
+  { name: "Inverted", ink: "#121210", bg: "#edeae0" },
+  { name: "Crimson",  ink: "#eb473c", bg: "#0e0606" },
+  { name: "Cobalt",   ink: "#6190ff", bg: "#070a14" },
+  { name: "Moss",     ink: "#63e28f", bg: "#060d08" },
+  { name: "Amber",    ink: "#f2b84b", bg: "#0c0904" }
+];
+
+// Default frame color per style (used until user picks manually)
+const FRAME_DEFAULT_COLORS = {
+  none:       "#080808",
+  border:     null, // null => follow bgColor
+  matte:      "#e9e7df",
+  polaroid:   "#f0eee6",
+  film:       "#0c0c0b",
+  viewfinder: "#080808",
+  editorial:  "#f0eee6"
+};
 
 // ------------------------------------------------
 // STATE
@@ -424,14 +1013,27 @@ let stream      = null;
 let detector    = null;
 let running     = false;
 let captured    = false;
-let mode        = "eye";   // "eye" | "iris" | "full"
+let mode        = "eye";    // "eye" | "full"
 let dotStyle    = "square"; // "square" | "circle" | "cross"
+let inkColor    = "#f0eee6";
+let bgColor     = "#080808";
 let animation   = null;
 let lastDetection = 0;
 let landmarks   = null;
 let currentCrop = null;
+let lastSample  = null;     // { gray, cols, rows } cached for instant recolor/restyle
 let missingFrames = 0;
 let frameCount  = 0;
+
+// Export studio state
+let exportOpen       = false;
+let frameStyle       = "matte"; // "none" | "border" | "matte" | "polaroid" | "film" | "viewfinder" | "editorial"
+let frameColor       = "#e9e7df";
+let frameColorManual = false;
+let frameScale       = 1;
+let showCaption      = true;
+let customCaption    = "";
+let exportFormat     = "png"; // "png" | "jpeg"
 
 // Blink state
 let earHistory  = [];
@@ -443,6 +1045,83 @@ let scanning       = false;
 let scanY          = 0;
 let scanStartTime  = 0;
 const SCAN_DURATION = 700; // ms
+
+// ------------------------------------------------
+// COLOR HELPERS
+// ------------------------------------------------
+
+function normalizeHex(hex) {
+  return String(hex || "").trim().toLowerCase();
+}
+
+function hexToRgb(hex) {
+  const clean = normalizeHex(hex).replace("#", "");
+  if (clean.length !== 6) return { r: 240, g: 238, b: 230 };
+  const n = parseInt(clean, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function isLightColor(hex) {
+  const { r, g, b } = hexToRgb(hex);
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  return lum > 0.52;
+}
+
+function buildColorPresets() {
+  const wrap = $("colorPresets");
+  wrap.innerHTML = "";
+  COLOR_PRESETS.forEach(preset => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "preset-swatch";
+    btn.title = `${preset.name} (${preset.ink} / ${preset.bg})`;
+    btn.setAttribute("aria-label", `${preset.name} color preset`);
+    btn.dataset.ink = preset.ink.toLowerCase();
+    btn.dataset.bg  = preset.bg.toLowerCase();
+    btn.style.background = `linear-gradient(135deg, ${preset.bg} 50%, ${preset.ink} 50%)`;
+    btn.addEventListener("click", () => {
+      setArtworkColors(preset.ink, preset.bg);
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function syncColorUI() {
+  const ink = normalizeHex(inkColor);
+  const bg  = normalizeHex(bgColor);
+
+  $("inkPicker").value = ink;
+  $("bgPicker").value  = bg;
+  stage.style.background = bg;
+  $("blinkFlash").style.background = ink;
+
+  document.querySelectorAll(".preset-swatch").forEach(btn => {
+    const match = btn.dataset.ink === ink && btn.dataset.bg === bg;
+    btn.classList.toggle("active", match);
+  });
+}
+
+function setArtworkColors(nextInk, nextBg) {
+  inkColor = normalizeHex(nextInk);
+  bgColor  = normalizeHex(nextBg);
+  syncColorUI();
+
+  if (frameStyle === "border" && !frameColorManual) {
+    frameColor = bgColor;
+    syncExportControls();
+  }
+
+  repaintIfAvailable();
+}
+
+function repaintIfAvailable() {
+  if (lastSample && (captured || !running)) {
+    paintDitherFromSample(lastSample);
+  }
+  if (exportOpen) {
+    updateExportPreview();
+  }
+}
 
 // ------------------------------------------------
 // FRAME COUNTER
@@ -530,11 +1209,6 @@ function setCanvasMode() {
     canvas.height = 600;
     stage.style.aspectRatio = "2.5 / 1";
     $("stageInfo").textContent = "LIVE FEED / EYE STUDY";
-  } else if (mode === "iris") {
-    canvas.width  = W;
-    canvas.height = W; // square — iris is a perfect square crop
-    stage.style.aspectRatio = "1 / 1";
-    $("stageInfo").textContent = "LIVE FEED / IRIS STUDY";
   } else {
     const aspect = video.videoWidth / video.videoHeight;
     canvas.width  = W;
@@ -568,27 +1242,6 @@ function getEyeCrop(face) {
   let y = Math.max(0, Math.min(video.videoHeight - height, cy - height * 0.52));
 
   return { x, y, width, height };
-}
-
-// ------------------------------------------------
-// IRIS CROP (single dominant eye, square, tight)
-// ------------------------------------------------
-
-function getIrisCrop(face) {
-  // Use the right eye (from camera = face's left) as it tends to be more centred
-  const rOuter = face[33];
-  const rInner = face[133];
-
-  const cx = (rOuter.x + rInner.x) / 2 * video.videoWidth;
-  const cy = (rOuter.y + rInner.y) / 2 * video.videoHeight;
-
-  const eyeWidth = Math.abs(rInner.x - rOuter.x) * video.videoWidth;
-  const size     = eyeWidth * 2.4; // tight square around the eye
-
-  let x = Math.max(0, Math.min(video.videoWidth  - size, cx - size / 2));
-  let y = Math.max(0, Math.min(video.videoHeight - size, cy - size / 2));
-
-  return { x, y, width: size, height: size };
 }
 
 // ------------------------------------------------
@@ -668,14 +1321,15 @@ function startScanline(onComplete) {
 
     scanCtx.clearRect(0, 0, scanCanvas.width, scanCanvas.height);
 
-    // Bright scan line
+    // Bright scan line tinted with active ink color
+    const { r, g, b } = hexToRgb(inkColor);
     const lineH = Math.max(2, canvas.height * 0.004);
     const grad  = scanCtx.createLinearGradient(0, scanY - lineH * 6, 0, scanY + lineH * 6);
-    grad.addColorStop(0,   "rgba(240,238,230,0)");
-    grad.addColorStop(0.4, "rgba(240,238,230,0.12)");
-    grad.addColorStop(0.5, "rgba(240,238,230,0.55)");
-    grad.addColorStop(0.6, "rgba(240,238,230,0.12)");
-    grad.addColorStop(1,   "rgba(240,238,230,0)");
+    grad.addColorStop(0,   `rgba(${r},${g},${b},0)`);
+    grad.addColorStop(0.4, `rgba(${r},${g},${b},0.12)`);
+    grad.addColorStop(0.5, `rgba(${r},${g},${b},0.55)`);
+    grad.addColorStop(0.6, `rgba(${r},${g},${b},0.12)`);
+    grad.addColorStop(1,   `rgba(${r},${g},${b},0)`);
 
     scanCtx.fillStyle = grad;
     scanCtx.fillRect(0, scanY - lineH * 6, scanCanvas.width, lineH * 12);
@@ -697,9 +1351,8 @@ function startScanline(onComplete) {
 // ------------------------------------------------
 
 function renderDither(source, crop = null) {
-  const gap = 4;
-  const cols = Math.floor(canvas.width  / gap);
-  const rows = Math.floor(canvas.height / gap);
+  const cols = Math.floor(canvas.width  / GAP);
+  const rows = Math.floor(canvas.height / GAP);
 
   const temp    = document.createElement("canvas");
   temp.width    = cols;
@@ -727,8 +1380,18 @@ function renderDither(source, crop = null) {
     gray[i] = 0.2126 * pixels[p] + 0.7152 * pixels[p + 1] + 0.0722 * pixels[p + 2];
   }
 
-  ctx.fillStyle = "#080808";
+  lastSample = { gray, cols, rows };
+  paintDitherFromSample(lastSample);
+}
+
+function paintDitherFromSample(sampleData) {
+  const { gray, cols, rows } = sampleData;
+
+  ctx.fillStyle = bgColor;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle   = inkColor;
+  ctx.strokeStyle = inkColor;
 
   const maxRadius = 1.85;
 
@@ -756,10 +1419,8 @@ function renderDither(source, crop = null) {
       const radius    = intensity * maxRadius;
       if (radius < 0.32) continue;
 
-      const px = x * gap + gap / 2;
-      const py = y * gap + gap / 2;
-
-      ctx.fillStyle = "#f0eee6";
+      const px = x * GAP + GAP / 2;
+      const py = y * GAP + GAP / 2;
 
       if (dotStyle === "circle") {
         ctx.beginPath();
@@ -768,7 +1429,6 @@ function renderDither(source, crop = null) {
       } else if (dotStyle === "cross") {
         const r = radius * 1.1;
         ctx.lineWidth = Math.max(0.5, radius * 0.6);
-        ctx.strokeStyle = "#f0eee6";
         ctx.beginPath();
         ctx.moveTo(px - r, py);
         ctx.lineTo(px + r, py);
@@ -825,7 +1485,7 @@ async function renderLoop(timestamp = 0) {
     return;
   }
 
-  // Eye / Iris mode — throttle detection
+  // Eye mode — throttle detection
   if (timestamp - lastDetection < 65) return;
   lastDetection = timestamp;
 
@@ -834,20 +1494,15 @@ async function renderLoop(timestamp = 0) {
 
     if (face) {
 
-      // Blink check only in eye/iris mode
+      // Blink check in eye mode
       checkBlink(face);
 
-      const crop = smoothCrop(
-        mode === "iris" ? getIrisCrop(face) : getEyeCrop(face)
-      );
+      const crop = smoothCrop(getEyeCrop(face));
 
       renderDither(video, crop);
 
-      $("status").textContent =
-        mode === "iris" ? "IRIS LOCKED" : "EYES TRACKED";
-
-      $("stageBottom").textContent =
-        mode === "iris" ? "IRIS / LIVE" : "EYE REGION / LIVE";
+      $("status").textContent = "EYES TRACKED";
+      $("stageBottom").textContent = "EYE REGION / LIVE";
 
       hidePlaceholder();
 
@@ -872,11 +1527,13 @@ async function switchMode(nextMode) {
   captured = false;
   landmarks = null;
   currentCrop = null;
+  lastSample = null;
   missingFrames = 0;
   earHistory = [];
 
+  closeExportStudio();
+
   $("eyeMode").classList.toggle("active",  mode === "eye");
-  $("irisMode").classList.toggle("active", mode === "iris");
   $("fullMode").classList.toggle("active", mode === "full");
 
   $("capture").textContent = "CAPTURE";
@@ -898,11 +1555,11 @@ function captureArtwork() {
 
   if (captured) {
     captured = false;
+    closeExportStudio();
     $("capture").textContent = "CAPTURE";
     $("export").disabled = true;
     $("status").textContent =
-      mode === "full" ? "FULL FRAME ACTIVE" :
-      mode === "iris" ? "IRIS LOCKED" : "SEARCHING FOR EYES";
+      mode === "full" ? "FULL FRAME ACTIVE" : "SEARCHING FOR EYES";
     renderLoop();
     return;
   }
@@ -928,15 +1585,522 @@ function captureArtwork() {
 }
 
 // ------------------------------------------------
-// EXPORT
+// EXPORT STUDIO & FRAME ENGINE
 // ------------------------------------------------
 
-function exportArtwork() {
+function getFrameDateStamp() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}.${m}.${day}`;
+}
+
+function getFrameTextPalette(colorHex) {
+  const light = isLightColor(colorHex);
+  return {
+    light,
+    primary:   light ? "rgba(18,18,16,0.92)"  : "rgba(233,231,223,0.92)",
+    secondary: light ? "rgba(18,18,16,0.52)"  : "rgba(233,231,223,0.50)",
+    rule:      light ? "rgba(18,18,16,0.20)"  : "rgba(233,231,223,0.20)",
+    subtle:    light ? "rgba(18,18,16,0.09)"  : "rgba(233,231,223,0.09)",
+    accent:    light ? "#b83227"              : "#e6a43e"
+  };
+}
+
+function roundRectPath(c, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + radius, y);
+  c.arcTo(x + w, y, x + w, y + h, radius);
+  c.arcTo(x + w, y + h, x, y + h, radius);
+  c.arcTo(x, y + h, x, y, radius);
+  c.arcTo(x, y, x + w, y, radius);
+  c.closePath();
+}
+
+function renderFramedCanvas(targetCanvas, sourceCanvas) {
+  const sw = sourceCanvas.width;
+  const sh = sourceCanvas.height;
+  const baseUnit = Math.min(sw, sh * 1.45) * 0.08 * frameScale;
+  const padUnit  = Math.max(24, Math.round(baseUnit));
+
+  const modeLabel  = mode === "full" ? "FULL FRAME" : "EYE STUDY";
+  const frameLabel = `F / ${String(frameCount).padStart(6, "0")}`;
+  const dateLabel  = getFrameDateStamp();
+  const captionTxt = customCaption.trim().toUpperCase() || "NO FACE. NO IDENTITY.";
+
+  const fc  = frameColor;
+  const pal = getFrameTextPalette(fc);
+  const c   = targetCanvas.getContext("2d", { alpha: false });
+
+  // 1. NONE — raw artwork
+  if (frameStyle === "none") {
+    targetCanvas.width  = sw;
+    targetCanvas.height = sh;
+    c.drawImage(sourceCanvas, 0, 0);
+
+    if (showCaption && customCaption.trim()) {
+      const artPal = getFrameTextPalette(bgColor);
+      const fs = Math.max(12, Math.round(sh * 0.022));
+      c.font = `400 ${fs}px 'DM Mono', monospace`;
+      c.textBaseline = "bottom";
+      c.textAlign = "right";
+      c.fillStyle = artPal.secondary;
+      c.fillText(customCaption.trim().toUpperCase(), sw - Math.round(sw * 0.025), sh - Math.round(sh * 0.03));
+    }
+    return;
+  }
+
+  // 2. BORDER — clean solid minimalist print border
+  if (frameStyle === "border") {
+    const pad    = Math.round(padUnit * 0.85);
+    const extraB = showCaption ? Math.round(padUnit * 0.62) : 0;
+    const cw     = sw + pad * 2;
+    const ch     = sh + pad * 2 + extraB;
+
+    targetCanvas.width  = cw;
+    targetCanvas.height = ch;
+    c.fillStyle = fc;
+    c.fillRect(0, 0, cw, ch);
+    c.drawImage(sourceCanvas, pad, pad);
+
+    // Subtle hairline keyline around artwork so matching bg stays crisp
+    c.strokeStyle = pal.rule;
+    c.lineWidth = Math.max(1, Math.round(sw * 0.001));
+    c.strokeRect(pad - 0.5, pad - 0.5, sw + 1, sh + 1);
+
+    if (showCaption) {
+      const fs = Math.max(11, Math.round(padUnit * 0.22));
+      const y  = pad + sh + Math.round((pad + extraB) * 0.56);
+      c.font = `400 ${fs}px 'DM Mono', monospace`;
+      c.textBaseline = "middle";
+      c.fillStyle = pal.primary;
+      c.textAlign = "left";
+      c.fillText(`GAZE.  /  ${modeLabel}`, pad, y);
+      c.fillStyle = pal.secondary;
+      c.textAlign = "right";
+      c.fillText(`${captionTxt}  ·  ${dateLabel}`, pad + sw, y);
+    }
+    return;
+  }
+
+  // 3. MATTE — museum exhibition mat with beveled double keyline
+  if (frameStyle === "matte") {
+    const padX = Math.round(padUnit * 1.55);
+    const padT = Math.round(padUnit * 1.45);
+    const padB = Math.round(padUnit * (showCaption ? 1.95 : 1.55));
+    const cw   = sw + padX * 2;
+    const ch   = sh + padT + padB;
+
+    targetCanvas.width  = cw;
+    targetCanvas.height = ch;
+    c.fillStyle = fc;
+    c.fillRect(0, 0, cw, ch);
+
+    // Soft outer mat recess glow/shadow line
+    const gap1 = Math.max(6, Math.round(padUnit * 0.12));
+    c.strokeStyle = pal.rule;
+    c.lineWidth = 1;
+    c.strokeRect(padX - gap1, padT - gap1, sw + gap1 * 2, sh + gap1 * 2);
+
+    // Artwork
+    c.drawImage(sourceCanvas, padX, padT);
+
+    // Inner aperture edge
+    c.strokeStyle = pal.light ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.16)";
+    c.lineWidth = 1.5;
+    c.strokeRect(padX - 0.75, padT - 0.75, sw + 1.5, sh + 1.5);
+
+    if (showCaption) {
+      const fs = Math.max(11, Math.round(padUnit * 0.21));
+      const y  = padT + sh + Math.round(padB * 0.56);
+      c.font = `400 ${fs}px 'DM Mono', monospace`;
+      c.textBaseline = "middle";
+      c.textAlign = "center";
+      c.fillStyle = pal.secondary;
+      c.fillText(`GAZE.  —  ${modeLabel}  —  ${captionTxt}  —  ${dateLabel}`, cw / 2, y);
+    }
+    return;
+  }
+
+  // 4. POLAROID — classic instant film frame with tall bottom chin
+  if (frameStyle === "polaroid") {
+    const pad    = Math.round(padUnit * 0.85);
+    const chin   = Math.round(padUnit * 2.55);
+    const cw     = sw + pad * 2;
+    const ch     = sh + pad + chin;
+
+    targetCanvas.width  = cw;
+    targetCanvas.height = ch;
+    c.fillStyle = fc;
+    c.fillRect(0, 0, cw, ch);
+
+    // Slight recessed aperture edge
+    c.fillStyle = pal.light ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.06)";
+    c.fillRect(pad - 3, pad - 3, sw + 6, sh + 6);
+
+    c.drawImage(sourceCanvas, pad, pad);
+
+    c.strokeStyle = pal.rule;
+    c.lineWidth = 1;
+    c.strokeRect(pad - 0.5, pad - 0.5, sw + 1, sh + 1);
+
+    if (showCaption) {
+      const centerY = pad + sh + Math.round(chin * 0.48);
+      const titleFs = Math.max(18, Math.round(chin * 0.23));
+      const metaFs  = Math.max(11, Math.round(chin * 0.11));
+
+      c.textBaseline = "middle";
+      c.textAlign = "left";
+      c.fillStyle = pal.primary;
+      c.font = `300 ${titleFs}px 'Manrope', sans-serif`;
+      c.fillText("GAZE.", pad + 4, centerY - Math.round(metaFs * 0.45));
+
+      c.font = `400 ${metaFs}px 'DM Mono', monospace`;
+      c.fillStyle = pal.secondary;
+      c.fillText(captionTxt, pad + 4, centerY + Math.round(titleFs * 0.55));
+
+      c.textAlign = "right";
+      c.fillStyle = pal.secondary;
+      c.fillText(`${modeLabel}`, pad + sw - 4, centerY - Math.round(metaFs * 0.5));
+      c.fillText(`${frameLabel}  ·  ${dateLabel}`, pad + sw - 4, centerY + Math.round(titleFs * 0.52));
+    }
+    return;
+  }
+
+  // 5. 35MM FILM — contact sheet strip with sprocket holes & exposure marks
+  if (frameStyle === "film") {
+    const padX  = Math.round(padUnit * 0.55);
+    const bandH = Math.round(padUnit * 1.18);
+    const cw    = sw + padX * 2;
+    const ch    = sh + bandH * 2;
+
+    targetCanvas.width  = cw;
+    targetCanvas.height = ch;
+    c.fillStyle = fc;
+    c.fillRect(0, 0, cw, ch);
+
+    // Subtle film base border around image
+    c.fillStyle = pal.light ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.04)";
+    c.fillRect(0, bandH - 4, cw, sh + 8);
+
+    c.drawImage(sourceCanvas, padX, bandH);
+
+    c.strokeStyle = pal.rule;
+    c.lineWidth = 1;
+    c.strokeRect(padX - 0.5, bandH - 0.5, sw + 1, sh + 1);
+
+    // Sprocket holes across top and bottom bands
+    const holeW = Math.round(bandH * 0.30);
+    const holeH = Math.round(bandH * 0.42);
+    const holeR = Math.max(3, Math.round(holeW * 0.18));
+    const step  = Math.round(holeW * 2.05);
+    const count = Math.max(6, Math.floor((cw - holeW * 1.2) / step));
+    const totalSpan = (count - 1) * step + holeW;
+    const startX = Math.round((cw - totalSpan) / 2);
+    const topHoleY = Math.round(bandH * 0.16);
+    const botHoleY = ch - topHoleY - holeH;
+
+    // Punch holes with high-contrast dark/off color
+    c.fillStyle = pal.light ? "#262624" : "#1d1d1b";
+    c.strokeStyle = pal.subtle;
+    c.lineWidth = 1;
+    for (let i = 0; i < count; i++) {
+      const hx = startX + i * step;
+      roundRectPath(c, hx, topHoleY, holeW, holeH, holeR);
+      c.fill();
+      c.stroke();
+
+      roundRectPath(c, hx, botHoleY, holeW, holeH, holeR);
+      c.fill();
+      c.stroke();
+    }
+
+    if (showCaption) {
+      const fs = Math.max(11, Math.round(bandH * 0.18));
+      c.font = `500 ${fs}px 'DM Mono', monospace`;
+      c.textBaseline = "middle";
+
+      // Top film rebate markings
+      const topTextY = Math.round(bandH - bandH * 0.21);
+      c.fillStyle = pal.accent;
+      c.textAlign = "left";
+      c.fillText("GAZE 400", padX, topTextY);
+      c.fillStyle = pal.secondary;
+      c.textAlign = "center";
+      c.fillText(`▸  ${modeLabel}`, cw / 2, topTextY);
+      c.fillStyle = pal.accent;
+      c.textAlign = "right";
+      c.fillText("01A", padX + sw, topTextY);
+
+      // Bottom film rebate markings
+      const botTextY = Math.round(bandH + sh + bandH * 0.21);
+      c.fillStyle = pal.accent;
+      c.textAlign = "left";
+      c.fillText(frameLabel, padX, botTextY);
+      c.fillStyle = pal.secondary;
+      c.textAlign = "center";
+      c.fillText(captionTxt, cw / 2, botTextY);
+      c.fillStyle = pal.accent;
+      c.textAlign = "right";
+      c.fillText(dateLabel, padX + sw, botTextY);
+    }
+    return;
+  }
+
+  // 6. VIEWFINDER — technical camera reticle HUD frame
+  if (frameStyle === "viewfinder") {
+    const pad = Math.round(padUnit * 1.05);
+    const cw  = sw + pad * 2;
+    const ch  = sh + pad * 2;
+
+    targetCanvas.width  = cw;
+    targetCanvas.height = ch;
+    c.fillStyle = fc;
+    c.fillRect(0, 0, cw, ch);
+
+    c.drawImage(sourceCanvas, pad, pad);
+
+    // Outer faint guide frame
+    const inset = Math.round(pad * 0.36);
+    c.strokeStyle = pal.subtle;
+    c.lineWidth = 1;
+    c.strokeRect(inset, inset, cw - inset * 2, ch - inset * 2);
+
+    // Crisp L-shaped corner brackets hugging the artwork
+    const arm = Math.max(18, Math.round(padUnit * 0.55));
+    const off = Math.max(6, Math.round(pad * 0.14));
+    const x1 = pad - off, y1 = pad - off, x2 = pad + sw + off, y2 = pad + sh + off;
+
+    c.strokeStyle = pal.primary;
+    c.lineWidth = Math.max(2, Math.round(sw * 0.0018));
+    c.beginPath();
+    // Top-left
+    c.moveTo(x1, y1 + arm); c.lineTo(x1, y1); c.lineTo(x1 + arm, y1);
+    // Top-right
+    c.moveTo(x2 - arm, y1); c.lineTo(x2, y1); c.lineTo(x2, y1 + arm);
+    // Bottom-left
+    c.moveTo(x1, y2 - arm); c.lineTo(x1, y2); c.lineTo(x1 + arm, y2);
+    // Bottom-right
+    c.moveTo(x2 - arm, y2); c.lineTo(x2, y2); c.lineTo(x2, y2 - arm);
+    c.stroke();
+
+    // Center edge tick marks
+    const tick = Math.max(8, Math.round(pad * 0.22));
+    c.strokeStyle = pal.secondary;
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(cw / 2, pad - off);     c.lineTo(cw / 2, pad - off - tick);
+    c.moveTo(cw / 2, pad + sh + off); c.lineTo(cw / 2, pad + sh + off + tick);
+    c.moveTo(pad - off, ch / 2);     c.lineTo(pad - off - tick, ch / 2);
+    c.moveTo(pad + sw + off, ch / 2); c.lineTo(pad + sw + off + tick, ch / 2);
+    c.stroke();
+
+    if (showCaption) {
+      const fs = Math.max(11, Math.round(pad * 0.24));
+      c.font = `400 ${fs}px 'DM Mono', monospace`;
+      c.textBaseline = "middle";
+
+      const topY = Math.round(pad * 0.56);
+      const botY = ch - topY;
+
+      // REC indicator
+      const dotR = Math.max(3, Math.round(fs * 0.3));
+      c.fillStyle = pal.accent;
+      c.beginPath();
+      c.arc(pad + dotR, topY, dotR, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = pal.primary;
+      c.textAlign = "left";
+      c.fillText(`REC  /  ${modeLabel}`, pad + dotR * 3.5, topY);
+
+      c.fillStyle = pal.secondary;
+      c.textAlign = "right";
+      c.fillText(`${sw}×${sh} PX`, pad + sw, topY);
+
+      c.textAlign = "left";
+      c.fillStyle = pal.secondary;
+      c.fillText(`${frameLabel}  ·  ${dateLabel}`, pad, botY);
+
+      c.textAlign = "right";
+      c.fillStyle = pal.primary;
+      c.fillText(captionTxt, pad + sw, botY);
+    }
+    return;
+  }
+
+  // 7. EDITORIAL — gallery exhibition poster layout
+  if (frameStyle === "editorial") {
+    const outer   = Math.round(padUnit * 1.0);
+    const innerP  = Math.round(padUnit * 0.55);
+    const headH   = Math.round(padUnit * 0.85);
+    const footH   = Math.round(padUnit * (showCaption ? 1.85 : 0.7));
+    const cw      = sw + (outer + innerP) * 2;
+    const ch      = sh + outer * 2 + headH + footH + innerP;
+
+    targetCanvas.width  = cw;
+    targetCanvas.height = ch;
+    c.fillStyle = fc;
+    c.fillRect(0, 0, cw, ch);
+
+    // Outer poster hairline rule
+    const bx = outer, by = outer, bw = cw - outer * 2, bh = ch - outer * 2;
+    c.strokeStyle = pal.rule;
+    c.lineWidth = Math.max(1, Math.round(sw * 0.001));
+    c.strokeRect(bx, by, bw, bh);
+
+    // Header band divider
+    const headLineY = by + headH;
+    c.beginPath();
+    c.moveTo(bx, headLineY);
+    c.lineTo(bx + bw, headLineY);
+    c.stroke();
+
+    // Header metadata
+    const monoFs = Math.max(11, Math.round(padUnit * 0.21));
+    c.font = `400 ${monoFs}px 'DM Mono', monospace`;
+    c.textBaseline = "middle";
+    c.fillStyle = pal.primary;
+    c.textAlign = "left";
+    c.fillText("GAZE / 001", bx + innerP, by + headH / 2);
+
+    c.fillStyle = pal.secondary;
+    c.textAlign = "right";
+    c.fillText(`STUDY: ${modeLabel}  ·  ${dateLabel}`, bx + bw - innerP, by + headH / 2);
+
+    // Artwork placement
+    const artX = bx + innerP;
+    const artY = headLineY + innerP;
+    c.drawImage(sourceCanvas, artX, artY);
+
+    c.strokeStyle = pal.rule;
+    c.strokeRect(artX - 0.5, artY - 0.5, sw + 1, sh + 1);
+
+    if (showCaption) {
+      const footLineY = artY + sh + Math.round(innerP * 0.75);
+      c.strokeStyle = pal.rule;
+      c.beginPath();
+      c.moveTo(bx, footLineY);
+      c.lineTo(bx + bw, footLineY);
+      c.stroke();
+
+      const footCenterY = footLineY + (by + bh - footLineY) / 2;
+      const titleFs = Math.max(20, Math.round(footH * 0.28));
+      const smallFs = Math.max(10, Math.round(padUnit * 0.19));
+
+      c.textBaseline = "middle";
+      c.textAlign = "left";
+      c.fillStyle = pal.primary;
+      c.font = `300 ${titleFs}px 'Manrope', sans-serif`;
+      c.fillText("The art of being seen.", bx + innerP, footCenterY - Math.round(smallFs * 0.65));
+
+      c.font = `400 ${smallFs}px 'DM Mono', monospace`;
+      c.fillStyle = pal.secondary;
+      c.fillText(captionTxt, bx + innerP, footCenterY + Math.round(titleFs * 0.55));
+
+      // Tiny color swatch chips on right displaying active artwork palette
+      const chipSize = Math.max(10, Math.round(smallFs * 1.15));
+      const rightEdge = bx + bw - innerP;
+      const chipY = footCenterY - Math.round(smallFs * 0.7) - chipSize / 2;
+
+      c.fillStyle = inkColor;
+      c.fillRect(rightEdge - chipSize, chipY, chipSize, chipSize);
+      c.strokeStyle = pal.rule;
+      c.strokeRect(rightEdge - chipSize, chipY, chipSize, chipSize);
+
+      c.fillStyle = bgColor;
+      c.fillRect(rightEdge - chipSize * 2 - 5, chipY, chipSize, chipSize);
+      c.strokeRect(rightEdge - chipSize * 2 - 5, chipY, chipSize, chipSize);
+
+      c.textAlign = "right";
+      c.fillStyle = pal.secondary;
+      c.font = `400 ${smallFs}px 'DM Mono', monospace`;
+      c.fillText(`${bgColor.toUpperCase()} / ${inkColor.toUpperCase()}`, rightEdge - chipSize * 2 - 14, footCenterY - Math.round(smallFs * 0.7));
+      c.fillText(`${frameLabel}  ·  EDITION 01`, rightEdge, footCenterY + Math.round(titleFs * 0.55));
+    }
+  }
+}
+
+function updateExportPreview() {
   if (!captured) return;
-  const link      = document.createElement("a");
-  link.download   = `GAZE-${mode.toUpperCase()}-${Date.now()}.png`;
-  link.href       = canvas.toDataURL("image/png");
+  renderFramedCanvas(exportPreview, canvas);
+  $("exportDims").textContent = `${exportPreview.width} × ${exportPreview.height} PX`;
+}
+
+function syncExportControls() {
+  const isNone = frameStyle === "none";
+
+  $("frameStyleReadout").textContent = frameStyle.toUpperCase();
+  $("frameColorGroup").classList.toggle("hidden", isNone);
+  $("frameScaleGroup").classList.toggle("hidden", isNone);
+
+  document.querySelectorAll("#frameGrid .frame-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.frame === frameStyle);
+  });
+
+  const fcNorm = normalizeHex(frameColor);
+  $("frameColorPicker").value = fcNorm;
+  $("frameColorHex").textContent = fcNorm.toUpperCase();
+
+  document.querySelectorAll(".frame-swatch").forEach(sw => {
+    sw.classList.toggle("active", normalizeHex(sw.dataset.fcolor) === fcNorm);
+  });
+
+  $("frameScale").value = String(frameScale);
+  $("frameScaleReadout").textContent = `${Math.round(frameScale * 100)}%`;
+
+  $("toggleCaption").classList.toggle("active", showCaption);
+  $("captionState").textContent = showCaption ? "ON" : "OFF";
+  $("customCaption").disabled = !showCaption;
+
+  document.querySelectorAll("[data-format]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.format === exportFormat);
+  });
+}
+
+function openExportStudio() {
+  if (!captured) return;
+  exportOpen = true;
+  if (!frameColorManual) {
+    frameColor = FRAME_DEFAULT_COLORS[frameStyle] || bgColor;
+  }
+  syncExportControls();
+  updateExportPreview();
+  $("exportOverlay").classList.add("open");
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (exportOpen) updateExportPreview();
+    });
+  }
+}
+
+function closeExportStudio() {
+  exportOpen = false;
+  $("exportOverlay").classList.remove("open");
+}
+
+function downloadFramedArtwork() {
+  if (!captured) return;
+  const out = document.createElement("canvas");
+  renderFramedCanvas(out, canvas);
+
+  const mime = exportFormat === "jpeg" ? "image/jpeg" : "image/png";
+  const ext  = exportFormat === "jpeg" ? "jpg" : "png";
+  const dataUrl = exportFormat === "jpeg"
+    ? out.toDataURL(mime, 0.94)
+    : out.toDataURL(mime);
+
+  const link    = document.createElement("a");
+  link.download = `GAZE-${mode.toUpperCase()}-${frameStyle.toUpperCase()}-${Date.now()}.${ext}`;
+  link.href     = dataUrl;
   link.click();
+}
+
+function exportArtwork() {
+  openExportStudio();
 }
 
 // ------------------------------------------------
@@ -956,32 +2120,106 @@ function showPlaceholder(title, description) {
 // ------------------------------------------------
 
 $("eyeMode").addEventListener("click",  () => switchMode("eye"));
-$("irisMode").addEventListener("click", () => switchMode("iris"));
 $("fullMode").addEventListener("click", () => switchMode("full"));
 
 $("capture").addEventListener("click", captureArtwork);
 $("export").addEventListener("click",  exportArtwork);
 
 // Dot style buttons
-$("dotSquare").addEventListener("click", () => {
-  dotStyle = "square";
-  $("dotSquare").classList.add("active");
-  $("dotCircle").classList.remove("active");
-  $("dotCross").classList.remove("active");
+function setDotStyle(next) {
+  dotStyle = next;
+  $("dotSquare").classList.toggle("active", dotStyle === "square");
+  $("dotCircle").classList.toggle("active", dotStyle === "circle");
+  $("dotCross").classList.toggle("active",  dotStyle === "cross");
+  repaintIfAvailable();
+}
+
+$("dotSquare").addEventListener("click", () => setDotStyle("square"));
+$("dotCircle").addEventListener("click", () => setDotStyle("circle"));
+$("dotCross").addEventListener("click",  () => setDotStyle("cross"));
+
+// Color picker events
+$("inkPicker").addEventListener("input", e => {
+  setArtworkColors(e.target.value, bgColor);
 });
 
-$("dotCircle").addEventListener("click", () => {
-  dotStyle = "circle";
-  $("dotCircle").classList.add("active");
-  $("dotSquare").classList.remove("active");
-  $("dotCross").classList.remove("active");
+$("bgPicker").addEventListener("input", e => {
+  setArtworkColors(inkColor, e.target.value);
 });
 
-$("dotCross").addEventListener("click", () => {
-  dotStyle = "cross";
-  $("dotCross").classList.add("active");
-  $("dotSquare").classList.remove("active");
-  $("dotCircle").classList.remove("active");
+$("swapColors").addEventListener("click", () => {
+  setArtworkColors(bgColor, inkColor);
+});
+
+// Export studio events
+$("exportClose").addEventListener("click",    closeExportStudio);
+$("exportCancel").addEventListener("click",   closeExportStudio);
+$("exportDownload").addEventListener("click", downloadFramedArtwork);
+
+$("exportOverlay").addEventListener("click", e => {
+  if (e.target === $("exportOverlay")) closeExportStudio();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && exportOpen) closeExportStudio();
+});
+
+document.querySelectorAll("#frameGrid .frame-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    frameStyle = btn.dataset.frame;
+    if (!frameColorManual) {
+      frameColor = FRAME_DEFAULT_COLORS[frameStyle] || bgColor;
+    }
+    syncExportControls();
+    updateExportPreview();
+  });
+});
+
+document.querySelectorAll(".frame-swatch").forEach(sw => {
+  sw.addEventListener("click", () => {
+    frameColorManual = true;
+    frameColor = sw.dataset.fcolor;
+    syncExportControls();
+    updateExportPreview();
+  });
+});
+
+$("frameColorPicker").addEventListener("input", e => {
+  frameColorManual = true;
+  frameColor = e.target.value;
+  syncExportControls();
+  updateExportPreview();
+});
+
+$("matchBgBtn").addEventListener("click", () => {
+  frameColorManual = true;
+  frameColor = bgColor;
+  syncExportControls();
+  updateExportPreview();
+});
+
+$("frameScale").addEventListener("input", e => {
+  frameScale = parseFloat(e.target.value);
+  $("frameScaleReadout").textContent = `${Math.round(frameScale * 100)}%`;
+  updateExportPreview();
+});
+
+$("toggleCaption").addEventListener("click", () => {
+  showCaption = !showCaption;
+  syncExportControls();
+  updateExportPreview();
+});
+
+$("customCaption").addEventListener("input", e => {
+  customCaption = e.target.value;
+  updateExportPreview();
+});
+
+document.querySelectorAll("[data-format]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    exportFormat = btn.dataset.format;
+    syncExportControls();
+  });
 });
 
 // ------------------------------------------------
@@ -1000,6 +2238,8 @@ window.addEventListener("pagehide", cleanup);
 // START
 // ------------------------------------------------
 
+buildColorPresets();
+syncColorUI();
 startCamera();
 
 </script>
