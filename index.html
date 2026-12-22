@@ -387,13 +387,18 @@ async function startCamera() {
 
     video.srcObject = stream;
 
+    // Wait for video metadata so dimensions are known before sizing canvas
+    await new Promise(resolve => {
+      video.onloadedmetadata = resolve;
+    });
+
     await video.play();
 
     running = true;
 
     $("capture").disabled = false;
 
-    // Initial mode
+    // Now dimensions are available
     setCanvasMode();
 
     $("status").textContent = "CAMERA ACTIVE";
@@ -739,9 +744,7 @@ async function renderLoop(timestamp = 0) {
 
   if (video.readyState < 2) return;
 
-  // FULL MODE
-  // No facial detection. Process everything in frame.
-
+  // FULL MODE — no detection needed, just dither the whole frame
   if (mode === "full") {
 
     renderDither(video);
@@ -753,42 +756,47 @@ async function renderLoop(timestamp = 0) {
     return;
   }
 
-  // EYE MODE
-  // Detect and isolate eyes.
+  // EYE MODE — throttle detection to ~15fps but always render something
+  const shouldDetect = timestamp - lastDetection >= 65;
 
-  if (timestamp - lastDetection < 65) return;
+  if (shouldDetect) {
 
-  lastDetection = timestamp;
+    lastDetection = timestamp;
 
-  try {
+    try {
 
-    const face = await detectEyes(timestamp);
+      const face = await detectEyes(timestamp);
 
-    if (!face) {
+      if (face) {
 
-      $("status").textContent = "SEARCHING FOR EYES";
+        const crop = smoothCrop(getEyeCrop(face));
 
-      $("stageBottom").textContent = "AWAITING SUBJECT";
+        renderDither(video, crop);
 
-      ctx.fillStyle = "#080808";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+        $("status").textContent = "EYES TRACKED";
 
-      return;
+        $("stageBottom").textContent = "EYE REGION / LIVE";
+
+        hidePlaceholder();
+
+      } else {
+
+        // No face found — show full dithered feed as fallback so screen isn't black
+        renderDither(video);
+
+        $("status").textContent = detector
+          ? "SEARCHING FOR EYES"
+          : "LOADING EYE TRACKER";
+
+        $("stageBottom").textContent = "AWAITING SUBJECT";
+
+      }
+
+    } catch (error) {
+
+      console.error(error);
+
     }
-
-    const crop = smoothCrop(getEyeCrop(face));
-
-    renderDither(video, crop);
-
-    $("status").textContent = "EYES TRACKED";
-
-    $("stageBottom").textContent = "EYE REGION / LIVE";
-
-    hidePlaceholder();
-
-  } catch (error) {
-
-    console.error(error);
 
   }
 
